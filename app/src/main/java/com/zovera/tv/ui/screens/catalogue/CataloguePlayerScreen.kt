@@ -10,6 +10,9 @@ import android.view.ViewGroup
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
@@ -36,6 +39,7 @@ import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.ui.PlayerView
 import com.zovera.tv.data.providers.Catalog
+import com.zovera.tv.data.providers.EpisodeRef
 import com.zovera.tv.data.providers.CatalogueFeed
 import com.zovera.tv.data.providers.StreamCandidate
 import com.zovera.tv.data.providers.Unwrap
@@ -56,13 +60,23 @@ fun CataloguePlayerScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val resolved by produceState<PlayState>(PlayState.Loading, pageUrl) {
+    var episodeRefs by remember(pageUrl) { androidx.compose.runtime.mutableStateOf<List<EpisodeRef>>(emptyList()) }
+    var episodeKey by remember(pageUrl) { androidx.compose.runtime.mutableIntStateOf(0) }
+    val resolved by produceState<PlayState>(PlayState.Loading, pageUrl, episodeKey) {
         value = runCatching {
             val feed = CatalogueFeed.latest()
             feed.firstOrNull { it.pageUrl == pageUrl || it.id == pageUrl }
                 ?: Catalog.open(sourceOf(pageUrl), pageUrl)
         }.getOrNull()?.let { work ->
-            val candidates = runCatching { Catalog.streams(work).candidates }.getOrDefault(emptyList())
+            // A series plays its first episode; a film plays itself. Either way the
+            // candidates come from the same call, so the player has one path.
+            if (work.kind == Work.Kind.SERIES && episodeRefs.isEmpty()) {
+                episodeRefs = runCatching { Catalog.episodes(work) }.getOrDefault(emptyList())
+            }
+            val chosen = episodeRefs.getOrNull(episodeKey)
+            val candidates = runCatching {
+                if (chosen == null) Catalog.streams(work).candidates else Catalog.streamsFor(work, listOf(chosen)).candidates
+            }.getOrDefault(emptyList())
             // Every candidate that can be played as it is, in the catalogue's
             // order. One dead host is not a dead title: the player moves to the
             // next one before it gives up.
@@ -78,7 +92,8 @@ fun CataloguePlayerScreen(
         onDispose { player.release() }
     }
 
-    Box(modifier.fillMaxSize().background(Color.Black), Alignment.Center) {
+    Column(modifier.fillMaxSize().background(Color.Black)) {
+      Box(Modifier.fillMaxWidth().weight(1f), Alignment.Center) {
         when (val current = resolved) {
             PlayState.Loading -> CircularProgressIndicator(color = Color.White)
             PlayState.Failed -> Text(
@@ -139,6 +154,28 @@ fun CataloguePlayerScreen(
                 )
             }
         }
+      }
+      // A series carries its episodes here, under the player: a strip, the same
+      // shape used elsewhere, and nothing at all for a film.
+      if (episodeRefs.isNotEmpty()) {
+        androidx.compose.foundation.lazy.LazyRow(
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+        ) {
+            androidx.compose.foundation.lazy.itemsIndexed(episodeRefs) { index, ref ->
+                androidx.compose.material3.FilterChip(
+                    selected = index == episodeKey,
+                    onClick = { episodeKey = index },
+                    label = {
+                        Text(
+                            if (ref.number > 0) "الحلقة ${ref.number}" else "الحلقة ${index + 1}",
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    },
+                )
+            }
+        }
+      }
     }
 }
 
