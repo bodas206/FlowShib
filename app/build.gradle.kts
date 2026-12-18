@@ -348,6 +348,8 @@ dependencies {
     implementation(libs.androidx.biometric.compose)
 
     // --- Image Loading ---
+    // The provider layer reads the sources' own pages; jsoup is how it does it.
+    implementation("org.jsoup:jsoup:1.18.3")
     implementation(libs.coil.compose)
     implementation(libs.compose.reorderable)
     implementation(libs.coil.video)
