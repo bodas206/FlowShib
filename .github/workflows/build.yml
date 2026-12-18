@@ -128,7 +128,7 @@ jobs:
             mkdir -p screens
             # One line, because this runner gives every line its own shell and a
             # variable set on one line does not exist on the next.
-            APK=$(ls app/build/outputs/apk/foss/debug/*.apk | head -1); PKG=$($ANDROID_HOME/build-tools/35.0.0/aapt2 dump badging "$APK" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p"); echo "launching $PKG from $APK"; adb install -r "$APK"; adb shell wm size 1080x2340; adb shell wm density 440; sleep 3; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
+            APK=$(ls app/build/outputs/apk/foss/debug/*.apk | head -1); PKG=$($ANDROID_HOME/build-tools/35.0.0/aapt2 dump badging "$APK" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p"); echo "launching $PKG from $APK"; adb install -r "$APK"; sleep 3; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
             sleep 25
             adb exec-out screencap -p > screens/01-first-open.png
             adb shell input tap 540 1800
