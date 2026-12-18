@@ -35,6 +35,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.foundation.layout.size
@@ -93,13 +96,13 @@ fun CatalogueHomeScreen(
                 actions = {
                     IconButton(onClick = onSearch) {
                         Icon(
-                            androidx.compose.material.icons.Icons.Outlined.Search,
+                            Icons.Outlined.Search,
                             contentDescription = stringResource(io.github.aedev.flow.R.string.search),
                         )
                     }
                     IconButton(onClick = onSettings) {
                         Icon(
-                            androidx.compose.material.icons.Icons.Outlined.Settings,
+                            Icons.Outlined.Settings,
                             contentDescription = stringResource(io.github.aedev.flow.R.string.settings),
                         )
                     }
