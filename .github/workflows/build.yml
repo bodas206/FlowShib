@@ -188,9 +188,13 @@ jobs:
             adb exec-out screencap -p > screens/02-after-tap.png
             # A card opens its page and the film starts at the top of it. The
             # Series chip sits off the right edge, so the row is swiped first.
-            adb shell input swipe 280 120 60 120 300
+            adb shell input swipe 280 120 40 120 300
+            sleep 1
+            adb shell input swipe 280 120 40 120 300
             sleep 3
-            adb shell input tap 250 120
+            adb exec-out screencap -p > screens/02b-chips.png
+            # The row is at its end now: Films is last, Series is beside it.
+            adb shell input tap 200 120
             sleep 8
             adb shell input tap 60 240
             # The player resolves before it paints, and on this runner that takes
@@ -211,9 +215,9 @@ jobs:
             sleep 2
             adb shell input tap 240 210
             adb exec-out screencap -p > screens/08-speed.png
-            sleep 2
-            adb shell input tap 160 146
-            sleep 2
+            # The controls are still out after the speed press, so the
+            # fullscreen button can be pressed straight away.
+            sleep 1
             adb shell input tap 288 210
             sleep 12
             adb exec-out screencap -p > screens/09-fullscreen.png
