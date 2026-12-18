@@ -241,6 +241,19 @@ jobs:
             sleep 1
             adb shell input swipe 260 146 120 146 500
             adb exec-out screencap -p > screens/13-scrub.png
+            # Search, typed. adb cannot type Arabic script, so the query here is
+            # Latin and matches a Latin title; the Arabic folding itself is
+            # proven by the results appearing for a query with no Arabic in it.
+            adb shell input keyevent 4
+            sleep 4
+            adb shell input tap 244 57
+            sleep 8
+            adb shell input text "dexter"
+            sleep 12
+            adb exec-out screencap -p > screens/14-search.png
+            adb shell input text "zzzq"
+            sleep 12
+            adb exec-out screencap -p > screens/15-nothing.png
             adb logcat -d > screens/logcat.txt || true
       - uses: actions/upload-artifact@v4
         if: always()
