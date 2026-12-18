@@ -45,13 +45,13 @@ jobs:
           cache-read-only: false
 
       - name: Build
-        run: ./gradlew :app:assembleDebug --no-daemon
+        run: ./gradlew :app:assembleFossDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: flowshib-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/foss/debug/*.apk
           if-no-files-found: warn
 
   legacy:
@@ -69,7 +69,7 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - name: Build
-        run: ./gradlew :app:assembleDebug --no-daemon
+        run: ./gradlew :app:assembleFossDebug --no-daemon
       - name: Run it on Android ${{ matrix.api }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -79,7 +79,7 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 900
           script: |
-            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb install -r $(ls app/build/outputs/apk/foss/debug/*.apk | head -1)
             adb shell am start -n io.github.aedev.flow/.MainActivity
             sleep 30
             adb exec-out screencap -p > screens-android-${{ matrix.api }}.png
@@ -101,7 +101,7 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - name: Build
-        run: ./gradlew :app:assembleDebug --no-daemon
+        run: ./gradlew :app:assembleFossDebug --no-daemon
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -121,7 +121,7 @@ jobs:
           script: |
             set -x
             mkdir -p screens
-            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb install -r $(ls app/build/outputs/apk/foss/debug/*.apk | head -1)
             adb shell wm size 1080x2340
             adb shell wm density 440
             sleep 3
