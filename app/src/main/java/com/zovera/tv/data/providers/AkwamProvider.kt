@@ -1,5 +1,6 @@
 package com.zovera.tv.data.providers
 
+import kotlinx.coroutines.async
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 
@@ -55,7 +56,9 @@ class AkwamProvider : Provider {
         // Asked at the same time: six pages one after another is a slow first screen.
         return kotlinx.coroutines.coroutineScope {
             pages.map { url ->
-                kotlinx.coroutines.async {
+                // The scope's own async: the top-level one is deprecated and
+                // this project treats that warning as an error.
+                async {
                     runCatching {
                         val html = Http.get(url, referer = "$base/")
                         rowsOf(Jsoup.parse(html, url))
