@@ -132,7 +132,10 @@ jobs:
             sleep 25
             adb exec-out screencap -p > screens/01-first-open.png
             adb shell input tap 540 1800
-            sleep 6
+            # Long enough for the first page of artwork to arrive and paint: the
+            # catalogue's images come from a CDN and land about fifteen seconds
+            # after the rows do, so a short wait photographs an empty grid.
+            sleep 40
             adb exec-out screencap -p > screens/02-after-tap.png
             adb logcat -d > screens/logcat.txt || true
       - uses: actions/upload-artifact@v4
