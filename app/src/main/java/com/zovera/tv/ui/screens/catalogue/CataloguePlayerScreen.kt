@@ -239,7 +239,7 @@ fun CataloguePlayerScreen(
                         speed = PlaybackHost.speed,
                         onSpeed = {
                             val next = nextSpeed(PlaybackHost.speed)
-                            PlaybackHost.setSpeed(next)
+                            PlaybackHost.chooseSpeed(next)
                             hud = "${trimSpeed(next)}×"
                         },
                         onFullscreen = { fullscreen = !fullscreen },

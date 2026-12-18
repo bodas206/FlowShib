@@ -109,7 +109,7 @@ object PlaybackHost {
         if (engine.isPlaying) engine.pause() else engine.play()
     }
 
-    fun setSpeed(value: Float) {
+    fun chooseSpeed(value: Float) {
         speed = value
         player?.playbackParameters = PlaybackParameters(value)
     }
