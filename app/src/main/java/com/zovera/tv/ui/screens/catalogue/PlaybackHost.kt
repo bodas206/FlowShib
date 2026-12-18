@@ -8,9 +8,11 @@ package com.zovera.tv.ui.screens.catalogue
 
 import android.content.Context
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
@@ -29,6 +31,7 @@ import com.zovera.tv.data.providers.StreamCandidate
 object PlaybackHost {
 
     private var player: ExoPlayer? = null
+    private var listener: Player.Listener? = null
 
     /** What is playing, for the mini player and for the screen to restore into. */
     var current by mutableStateOf<NowPlaying?>(null)
@@ -37,18 +40,42 @@ object PlaybackHost {
     /** True while the full screen player is the surface; false when minimised. */
     var expanded by mutableStateOf(false)
 
+    /** The speed he picked, kept across films until he changes it again. */
+    var speed by mutableFloatStateOf(1f)
+        private set
+
     data class NowPlaying(
         val title: String,
         val pageUrl: String,
         val candidate: StreamCandidate,
-        val positionMs: Long = 0L,
+        val positionKey: String = pageUrl,
     )
 
     fun engine(context: Context): ExoPlayer =
-        player ?: ExoPlayer.Builder(context.applicationContext).build().also { player = it }
+        player ?: ExoPlayer.Builder(context.applicationContext).build().also { engine ->
+            appContext = context.applicationContext
+            engine.playbackParameters = PlaybackParameters(speed)
+            player = engine
+            listener = object : Player.Listener {
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    if (!isPlaying) rememberPosition()
+                }
+
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    if (playbackState == Player.STATE_ENDED) rememberPosition()
+                }
+            }.also { engine.addListener(it) }
+        }
 
     fun play(context: Context, now: NowPlaying) {
         val engine = engine(context)
+        val playing = current
+        // The same film again is not a restart: it comes back where it was.
+        if (playing != null && playing.positionKey == now.positionKey && playing.candidate.url == now.candidate.url) {
+            expanded = true
+            return
+        }
+        rememberPosition()
         val headers = buildMap {
             if (now.candidate.referer.isNotBlank()) put("Referer", now.candidate.referer)
             if (now.candidate.origin.isNotBlank()) put("Origin", now.candidate.origin)
@@ -58,9 +85,12 @@ object PlaybackHost {
             .setUserAgent("Mozilla/5.0")
         val source = ProgressiveMediaSource.Factory(factory)
             .createMediaSource(MediaItem.fromUri(now.candidate.url))
+        val resumeAt = PlaybackPositions.resumeAt(context, now.positionKey, 0L)
         engine.setMediaSource(source)
+        if (resumeAt > 0L) engine.seekTo(resumeAt)
         engine.prepare()
         engine.playWhenReady = true
+        engine.playbackParameters = PlaybackParameters(speed)
         current = now
         expanded = true
     }
@@ -74,7 +104,18 @@ object PlaybackHost {
         expanded = true
     }
 
+    fun togglePlay() {
+        val engine = player ?: return
+        if (engine.isPlaying) engine.pause() else engine.play()
+    }
+
+    fun setSpeed(value: Float) {
+        speed = value
+        player?.playbackParameters = PlaybackParameters(value)
+    }
+
     fun close() {
+        rememberPosition()
         player?.stop()
         player?.clearMediaItems()
         current = null
@@ -82,11 +123,23 @@ object PlaybackHost {
     }
 
     fun release() {
+        rememberPosition()
         player?.release()
         player = null
+        listener = null
         current = null
         expanded = false
     }
 
     fun isPlaying(): Boolean = player?.isPlaying == true
+
+    /** Writes where the film stands, so the title page can carry on from it. */
+    fun rememberPosition() {
+        val now = current ?: return
+        val engine = player ?: return
+        val context = appContext ?: return
+        PlaybackPositions.save(context, now.positionKey, engine.currentPosition, engine.duration)
+    }
+
+    private var appContext: Context? = null
 }
