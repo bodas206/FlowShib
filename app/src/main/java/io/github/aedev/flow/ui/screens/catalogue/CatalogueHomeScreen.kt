@@ -86,11 +86,12 @@ fun CatalogueHomeScreen(
             FlowTopBar(
                 title = {},
                 leading = {
-                    // The name, not the mark alone: he wants the word here.
-                    Text(
-                        text = stringResource(io.github.aedev.flow.R.string.app_name),
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
-                        modifier = Modifier.padding(start = 4.dp),
+                    // The mark alone, painted as it is: the gradient is the mark,
+                    // so it is never tinted to a theme colour.
+                    androidx.compose.foundation.Image(
+                        painter = painterResource(io.github.aedev.flow.R.drawable.z_mark),
+                        contentDescription = null,
+                        modifier = Modifier.padding(start = 4.dp).size(32.dp),
                     )
                 },
                 actions = {

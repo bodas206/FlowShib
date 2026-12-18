@@ -41,7 +41,8 @@ class AkwamProvider : Provider {
     override suspend fun latest(): List<TitleRow> {
         // Its two index pages carry the same cards as its search results, so the
         // same parser reads them: newest films, then newest series.
-        return listOf("$base/movies", "$base/series").flatMap { url ->
+        val pages = listOf("$base/movies", "$base/movies?page=2", "$base/series", "$base/series?page=2")
+        return pages.flatMap { url ->
             runCatching {
                 val html = Http.get(url, referer = "$base/")
                 rowsOf(Jsoup.parse(html, url))

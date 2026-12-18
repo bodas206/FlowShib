@@ -40,15 +40,21 @@ fun Work.toCatalogueVideo(): Video =
 /** The whole catalogue as cards, in the order the catalogue gives them. */
 fun List<Work>.toCatalogueVideos(): List<Video> = map { it.toCatalogueVideo() }
 
-/** What a chip filters on. A chip that matches nothing is never shown. */
-enum class CatalogueChip { ALL, YEAR, SERIES, FILMS }
+/** What a chip filters on. Each chip answers one question and only that one. */
+enum class CatalogueChip { ALL, YEAR, ARABIC, FOREIGN, SERIES, FILMS }
 
 data class ChipSpec(val chip: CatalogueChip, val label: String, val year: String = "")
 
+/** Arabic script in the title is the only signal a source gives about origin. */
+fun Work.isArabicTitle(): Boolean = title.any { it in '\u0600'..'\u06FF' }
+
 /**
  * The chips this catalogue can honestly offer: All, then one per year that
- * actually appears in it, newest first, then Series and Films when there are any.
- * Nothing is listed that would return an empty screen.
+ * actually appears in it, newest first, then Arabic and Foreign when both exist,
+ * then Series and Films when both exist. Nothing is listed that would open an
+ * empty screen, and nothing is listed that would show something from another
+ * chip: a 2025 title is in 2025 and nowhere else on the year dimension, an Arabic
+ * title is in Arabic and never in Foreign.
  */
 fun chipsFor(works: List<Work>): List<ChipSpec> {
     val chips = mutableListOf(ChipSpec(CatalogueChip.ALL, "All"))
@@ -56,6 +62,10 @@ fun chipsFor(works: List<Work>): List<ChipSpec> {
         .distinct()
         .sortedDescending()
         .forEach { year -> chips += ChipSpec(CatalogueChip.YEAR, year, year) }
+    val arabic = works.count { it.isArabicTitle() }
+    val foreign = works.size - arabic
+    if (arabic > 0) chips += ChipSpec(CatalogueChip.ARABIC, "Arabic")
+    if (foreign > 0) chips += ChipSpec(CatalogueChip.FOREIGN, "Foreign")
     if (works.any { it.kind == Work.Kind.SERIES }) chips += ChipSpec(CatalogueChip.SERIES, "Series")
     if (works.any { it.kind == Work.Kind.MOVIE }) chips += ChipSpec(CatalogueChip.FILMS, "Films")
     return chips
@@ -65,7 +75,9 @@ fun chipsFor(works: List<Work>): List<ChipSpec> {
 fun List<Work>.filterBy(chip: ChipSpec): List<Work> =
     when (chip.chip) {
         CatalogueChip.ALL -> this
-        CatalogueChip.YEAR -> filter { it.year.startsWith(chip.year) }
+        CatalogueChip.YEAR -> filter { it.year.take(4) == chip.year }
+        CatalogueChip.ARABIC -> filter { it.isArabicTitle() }
+        CatalogueChip.FOREIGN -> filter { !it.isArabicTitle() }
         CatalogueChip.SERIES -> filter { it.kind == Work.Kind.SERIES }
         CatalogueChip.FILMS -> filter { it.kind == Work.Kind.MOVIE }
     }
