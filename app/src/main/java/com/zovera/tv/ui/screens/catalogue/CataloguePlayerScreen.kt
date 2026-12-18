@@ -18,6 +18,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -61,8 +63,11 @@ fun CataloguePlayerScreen(
                 ?: Catalog.open(sourceOf(pageUrl), pageUrl)
         }.getOrNull()?.let { work ->
             val candidates = runCatching { Catalog.streams(work).candidates }.getOrDefault(emptyList())
-            val playable = candidates.firstOrNull { it.unwrap is Unwrap.None }
-            if (playable == null) PlayState.Failed else PlayState.Ready(playable)
+            // Every candidate that can be played as it is, in the catalogue's
+            // order. One dead host is not a dead title: the player moves to the
+            // next one before it gives up.
+            val playable = candidates.filter { it.unwrap is Unwrap.None }
+            if (playable.isEmpty()) PlayState.Failed else PlayState.Ready(playable)
         } ?: PlayState.Failed
     }
 
@@ -83,7 +88,12 @@ fun CataloguePlayerScreen(
                 modifier = Modifier.padding(16.dp),
             )
             is PlayState.Ready -> {
-                val candidate = current.candidate
+                var index by remember(current) { androidx.compose.runtime.mutableIntStateOf(0) }
+                val candidate = current.candidates.getOrNull(index)
+                if (candidate == null) {
+                    Text("مش شغال", color = Color.White, style = MaterialTheme.typography.titleMedium)
+                    return@Box
+                }
                 DisposableEffect(candidate.url) {
                     val headers = buildMap {
                         if (candidate.referer.isNotBlank()) put("Referer", candidate.referer)
@@ -98,10 +108,21 @@ fun CataloguePlayerScreen(
                         } else {
                             ProgressiveMediaSource.Factory(factory).createMediaSource(MediaItem.fromUri(candidate.url))
                         }
+                    val listener = object : androidx.media3.common.Player.Listener {
+                        override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                            // This host refused or broke: try the next source for
+                            // the same title rather than showing a dead screen.
+                            index += 1
+                        }
+                    }
+                    player.addListener(listener)
                     player.setMediaSource(mediaSource)
                     player.prepare()
                     player.playWhenReady = true
-                    onDispose { player.stop() }
+                    onDispose {
+                        player.removeListener(listener)
+                        player.stop()
+                    }
                 }
                 AndroidView(
                     factory = { ctx ->
@@ -124,5 +145,5 @@ fun CataloguePlayerScreen(
 private sealed interface PlayState {
     data object Loading : PlayState
     data object Failed : PlayState
-    data class Ready(val candidate: StreamCandidate) : PlayState
+    data class Ready(val candidates: List<StreamCandidate>) : PlayState
 }
