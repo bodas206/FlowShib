@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -72,7 +73,10 @@ fun CatalogueHomeScreen(
                 CircularProgressIndicator()
             }
             CatalogueUi.Empty -> Box(Modifier.fillMaxSize().padding(padding), Alignment.Center) {
-                Text("مفيش حاجة موجودة دلوقتي", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(io.github.aedev.flow.R.string.catalogue_empty),
+                    style = MaterialTheme.typography.titleMedium,
+                )
             }
             is CatalogueUi.Ready -> CatalogueBody(current.works, padding, onOpen)
         }
