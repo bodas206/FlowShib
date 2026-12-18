@@ -186,48 +186,39 @@ jobs:
             # after the rows do, so a short wait photographs an empty grid.
             sleep 40
             adb exec-out screencap -p > screens/02-after-tap.png
-            # A card, then its page, then the play button: the three steps a
-            # person actually takes, photographed in order.
-            # The Series chip first, so the card below it opens a series and the
-            # episode strip is in the picture.
+            # A card opens its page and the film starts at the top of it. The
+            # Series chip sits off the right edge, so the row is swiped first.
+            adb shell input swipe 280 120 60 120 300
+            sleep 3
             adb shell input tap 250 120
             sleep 8
             adb shell input tap 60 240
-            sleep 15
-            adb exec-out screencap -p > screens/03-title.png
-            adb shell input tap 182 206
-            # The player resolves the film before it paints, and on this runner
-            # that takes about twenty seconds; a frame taken before it lands is
-            # the loading mark, not the player.
+            # The player resolves before it paints, and on this runner that takes
+            # about twenty seconds; a frame taken earlier is the loading mark.
             sleep 45
-            adb exec-out screencap -p > screens/04-player.png
-            # The touches he asked for, each photographed as it says what it did.
-            # Two taps in one shell so they land inside the double-tap window.
-            adb shell "input tap 250 320 & sleep 0.1; input tap 250 320"
+            adb exec-out screencap -p > screens/03-title.png
+            # The film fills the top of the page: its touches are tapped inside
+            # that box, which starts under the top bar.
+            adb shell "input tap 250 146 & sleep 0.1; input tap 250 146"
             adb exec-out screencap -p > screens/05-seek.png
-            # A sideways drag scrubs the film; the word it puts up is the clock.
-            adb shell input swipe 250 320 120 320 500
-            adb exec-out screencap -p > screens/05b-scrub.png
-            # A drag up on the right half is the sound, a drag down on the left
-            # half is the brightness.
-            adb shell input swipe 250 430 250 240 400
+            adb shell input swipe 250 200 250 120 400
             adb exec-out screencap -p > screens/06-volume.png
-            adb shell input swipe 60 240 60 430 400
+            adb shell input swipe 60 110 60 200 400
             adb exec-out screencap -p > screens/07-brightness.png
             # The controls come back with a tap; the speed button sits beside
-            # fullscreen at the end of the bottom bar.
-            adb shell input tap 160 320
+            # fullscreen at the end of the film's own bottom bar.
+            adb shell input tap 160 146
             sleep 2
-            adb shell input tap 240 610
+            adb shell input tap 240 210
             adb exec-out screencap -p > screens/08-speed.png
             sleep 2
-            adb shell input tap 160 320
+            adb shell input tap 160 146
             sleep 2
-            adb shell input tap 288 610
+            adb shell input tap 288 210
             sleep 12
             adb exec-out screencap -p > screens/09-fullscreen.png
-            # Back once leaves fullscreen, back again shrinks the film to the mini
-            # player, and one more lands on the home tab with the film still on.
+            # Back leaves fullscreen, back again shrinks the film to the mini
+            # player on the title page, and one more lands on the home tab.
             adb shell input keyevent 4
             sleep 4
             adb shell input keyevent 4
