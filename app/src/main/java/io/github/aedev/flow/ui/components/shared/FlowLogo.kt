@@ -27,8 +27,8 @@ fun FlowLogo(
     val remote = io.github.aedev.flow.data.remote.RemoteConfig.current.logoUrl
     Box(modifier.aspectRatio(LOGO_ASPECT)) {
         if (remote.isNotBlank()) {
-            androidx.compose.foundation.Image(
-                painter = coil.compose.rememberAsyncImagePainter(remote),
+            coil3.compose.AsyncImage(
+                model = remote,
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
             )
