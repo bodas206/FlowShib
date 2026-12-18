@@ -172,6 +172,7 @@ fun CataloguePlayerScreen(
     }
 
     BackHandler {
+        Log.w(TAG, "player: back, fullscreen=$fullscreen")
         if (fullscreen) fullscreen = false else onMinimise()
     }
 
@@ -242,7 +243,10 @@ fun CataloguePlayerScreen(
                             PlaybackHost.chooseSpeed(next)
                             hud = "${trimSpeed(next)}×"
                         },
-                        onFullscreen = { fullscreen = !fullscreen },
+                        onFullscreen = {
+                            fullscreen = !fullscreen
+                            Log.w(TAG, "player: fullscreen=$fullscreen")
+                        },
                     )
                 }
                 if (!fullscreen && episodeRefs.isNotEmpty()) {

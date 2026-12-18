@@ -196,7 +196,10 @@ jobs:
             sleep 15
             adb exec-out screencap -p > screens/03-title.png
             adb shell input tap 182 206
-            sleep 25
+            # The player resolves the film before it paints, and on this runner
+            # that takes about twenty seconds; a frame taken before it lands is
+            # the loading mark, not the player.
+            sleep 45
             adb exec-out screencap -p > screens/04-player.png
             # The controls put themselves away after a few seconds, so a tap
             # brings them back before the button is pressed. The fullscreen
@@ -204,7 +207,7 @@ jobs:
             adb shell input tap 160 300
             sleep 2
             adb shell input tap 288 28
-            sleep 8
+            sleep 12
             adb exec-out screencap -p > screens/05-fullscreen.png
             # Back once leaves fullscreen, back again shrinks the film to the mini
             # player, which is what the last frame photographs.

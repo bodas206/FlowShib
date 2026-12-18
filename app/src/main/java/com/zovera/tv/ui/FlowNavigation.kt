@@ -104,7 +104,12 @@ fun NavGraphBuilder.flowAppGraph(
     page("play/{workId}") { entry ->
         val raw = entry.arguments?.getString("workId").orEmpty()
         val url = runCatching { java.net.URLDecoder.decode(raw, "UTF-8") }.getOrDefault(raw)
-        com.zovera.tv.ui.screens.catalogue.CataloguePlayerScreen(pageUrl = url)
+        com.zovera.tv.ui.screens.catalogue.CataloguePlayerScreen(
+            pageUrl = url,
+            // Back leaves the film playing and takes him back to the page he
+            // came from, which is where the mini player picks it up.
+            onMinimise = { navController.popBackStack() },
+        )
     }
 
     val openSearch: () -> Unit = { navController.navigate("catalogue-search") }
