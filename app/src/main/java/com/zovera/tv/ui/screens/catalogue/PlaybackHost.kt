@@ -40,6 +40,13 @@ object PlaybackHost {
     /** True while the full screen player is the surface; false when minimised. */
     var expanded by mutableStateOf(false)
 
+    /**
+     * True while the film is in fullscreen, so the app's own bar gets out of the
+     * way too. Hiding the system bars alone would leave the tab bar sitting on
+     * the picture.
+     */
+    var immersive by mutableStateOf(false)
+
     /** The speed he picked, kept across films until he changes it again. */
     var speed by mutableFloatStateOf(1f)
         private set

@@ -376,9 +376,10 @@ fun FlowApp(
         val isPlayerCoveringContent =
             (playerVisible && playerSheetState.currentValue == PlayerSheetValue.Expanded) || isMusicCoveringContent
         val barOnScreen = navigationBarShown(currentTab, currentEntry?.destination?.route, searchShowsNavBar, innerPagesShowNavBar)
-        val showBottomNav = !isInPipMode && barOnScreen && !isPlayerCoveringContent
+        val immersiveFilm = com.zovera.tv.ui.screens.catalogue.PlaybackHost.immersive
+        val showBottomNav = !isInPipMode && barOnScreen && !isPlayerCoveringContent && !immersiveFilm
         // The video player covers the bar rather than removing it, so the bar can ride the collapse.
-        val barComposed = !isInPipMode && barOnScreen && !isMusicCoveringContent
+        val barComposed = !isInPipMode && barOnScreen && !isMusicCoveringContent && !immersiveFilm
         val isBottomNavPresent = !usesNavigationRail && showBottomNav
         val isBottomNavShown = isBottomNavPresent && navScrollState.isBarVisible
         val barUnderVideoMini =
@@ -388,6 +389,7 @@ fun FlowApp(
         val currentDestinationRoute = currentEntry?.destination?.route
         val isNavigationRailVisible =
             !isInPipMode &&
+                !immersiveFilm &&
                 needsOnboarding != null &&
                 currentDestinationRoute != "onboarding" &&
                 !(currentDestinationRoute == SHORTS_ROUTE_PATTERN && currentTab == null)

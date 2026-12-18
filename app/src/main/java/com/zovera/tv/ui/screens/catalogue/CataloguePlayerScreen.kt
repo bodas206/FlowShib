@@ -154,6 +154,7 @@ fun CataloguePlayerScreen(
         if (window != null) {
             val controller = WindowCompat.getInsetsController(window, window.decorView)
             controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            PlaybackHost.immersive = fullscreen
             if (fullscreen) {
                 controller.hide(WindowInsetsCompat.Type.systemBars())
                 activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
@@ -163,6 +164,7 @@ fun CataloguePlayerScreen(
             }
         }
         onDispose {
+            PlaybackHost.immersive = false
             if (window != null) {
                 WindowCompat.getInsetsController(window, window.decorView)
                     .show(WindowInsetsCompat.Type.systemBars())
@@ -173,7 +175,14 @@ fun CataloguePlayerScreen(
 
     BackHandler {
         Log.w(TAG, "player: back, fullscreen=$fullscreen")
-        if (fullscreen) fullscreen = false else onMinimise()
+        if (fullscreen) {
+            fullscreen = false
+        } else {
+            // The film shrinks into the mini player before the page comes back,
+            // or the mini player would hide itself for being "expanded".
+            PlaybackHost.minimise()
+            onMinimise()
+        }
     }
 
     // The controls put themselves away, the way they do on YouTube.
