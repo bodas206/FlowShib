@@ -1,11 +1,11 @@
-package io.github.aedev.flow.discord
+package com.zovera.tv.discord
 
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
-import io.github.aedev.flow.player.EnhancedMusicPlayerManager
-import io.github.aedev.flow.player.EnhancedPlayerManager
-import io.github.aedev.flow.player.GlobalPlayerState
-import io.github.aedev.flow.player.shorts.ShortsPlayerPool
+import com.zovera.tv.player.EnhancedMusicPlayerManager
+import com.zovera.tv.player.EnhancedPlayerManager
+import com.zovera.tv.player.GlobalPlayerState
+import com.zovera.tv.player.shorts.ShortsPlayerPool
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext

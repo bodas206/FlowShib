@@ -1,4 +1,4 @@
-package io.github.aedev.flow.ui.components.shared
+package com.zovera.tv.ui.components.shared
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
@@ -13,11 +13,11 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
-import io.github.aedev.flow.R
-import io.github.aedev.flow.data.local.PlayerPreferences
-import io.github.aedev.flow.data.model.Video
-import io.github.aedev.flow.innertube.models.response.PlayerResponse
-import io.github.aedev.flow.player.state.SubtitleOption
+import com.zovera.tv.R
+import com.zovera.tv.data.local.PlayerPreferences
+import com.zovera.tv.data.model.Video
+import com.zovera.tv.innertube.models.response.PlayerResponse
+import com.zovera.tv.player.state.SubtitleOption
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule

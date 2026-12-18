@@ -4,16 +4,16 @@
  * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
-package io.github.aedev.flow.ui.components.music.common
+package com.zovera.tv.ui.components.music.common
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import io.github.aedev.flow.data.music.model.MusicTrack
-import io.github.aedev.flow.ui.components.music.item.MusicCollectionCard
-import io.github.aedev.flow.ui.components.music.item.MusicTrackItem
+import com.zovera.tv.data.music.model.MusicTrack
+import com.zovera.tv.ui.components.music.item.MusicCollectionCard
+import com.zovera.tv.ui.components.music.item.MusicTrackItem
 import org.junit.Rule
 import org.junit.Test
 

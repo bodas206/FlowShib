@@ -1,4 +1,4 @@
-package io.github.aedev.flow.updater
+package com.zovera.tv.updater
 
 import android.app.PendingIntent
 import android.content.Context
@@ -15,12 +15,12 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import dagger.hilt.android.EntryPointAccessors
-import io.github.aedev.flow.MainActivity
-import io.github.aedev.flow.R
-import io.github.aedev.flow.data.update.UpdateEntryPoint
-import io.github.aedev.flow.data.update.UpdateFailure
-import io.github.aedev.flow.data.update.signedBySameKey
-import io.github.aedev.flow.notification.NotificationHelper
+import com.zovera.tv.MainActivity
+import com.zovera.tv.R
+import com.zovera.tv.data.update.UpdateEntryPoint
+import com.zovera.tv.data.update.UpdateFailure
+import com.zovera.tv.data.update.signedBySameKey
+import com.zovera.tv.notification.NotificationHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive

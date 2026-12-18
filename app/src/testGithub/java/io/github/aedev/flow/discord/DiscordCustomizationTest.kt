@@ -1,4 +1,4 @@
-package io.github.aedev.flow.discord
+package com.zovera.tv.discord
 
 import android.app.Activity
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory

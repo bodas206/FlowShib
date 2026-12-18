@@ -1,9 +1,9 @@
-package io.github.aedev.flow.sync2
+package com.zovera.tv.sync2
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.aedev.flow.sync2.data.LinkedDatabase
+import com.zovera.tv.sync2.data.LinkedDatabase
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals

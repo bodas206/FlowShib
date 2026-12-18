@@ -1,4 +1,4 @@
-package io.github.aedev.flow.discord
+package com.zovera.tv.discord
 
 import java.net.URI
 import kotlinx.serialization.json.Json

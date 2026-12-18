@@ -1,4 +1,4 @@
-package io.github.aedev.flow.innertube.pages
+package com.zovera.tv.innertube.pages
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals

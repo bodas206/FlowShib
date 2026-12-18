@@ -1,7 +1,7 @@
-package io.github.aedev.flow.discord
+package com.zovera.tv.discord
 
 import android.content.Context
-import io.github.aedev.flow.BuildConfig
+import com.zovera.tv.BuildConfig
 import okhttp3.OkHttpClient
 
 class DiscordPlatformTransportFactory : DiscordPresenceTransportFactory {

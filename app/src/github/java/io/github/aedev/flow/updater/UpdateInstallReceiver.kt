@@ -1,4 +1,4 @@
-package io.github.aedev.flow.updater
+package com.zovera.tv.updater
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -7,8 +7,8 @@ import android.content.pm.PackageInstaller
 import android.util.Log
 import androidx.core.content.IntentCompat
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.aedev.flow.data.update.InstallEvent
-import io.github.aedev.flow.data.update.installFailure
+import com.zovera.tv.data.update.InstallEvent
+import com.zovera.tv.data.update.installFailure
 import javax.inject.Inject
 
 /**

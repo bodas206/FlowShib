@@ -4,7 +4,7 @@
  * This file is part of Flow (https://github.com/Flow-Tube/Flow).
  */
 
-package io.github.aedev.flow.ui.components.music.section
+package com.zovera.tv.ui.components.music.section
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -13,8 +13,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
-import io.github.aedev.flow.R
-import io.github.aedev.flow.ui.components.music.header.MusicSectionAction
+import com.zovera.tv.R
+import com.zovera.tv.ui.components.music.header.MusicSectionAction
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

@@ -1,4 +1,4 @@
-package io.github.aedev.flow.data.download
+package com.zovera.tv.data.download
 
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri

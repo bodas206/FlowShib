@@ -1,6 +1,6 @@
-package io.github.aedev.flow.discord
+package com.zovera.tv.discord
 
-import io.github.aedev.flow.data.localmedia.LocalMediaIds
+import com.zovera.tv.data.localmedia.LocalMediaIds
 
 /** Fills the placeholders of a Discord status template from what is playing. */
 internal object DiscordTemplate {

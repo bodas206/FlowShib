@@ -1,9 +1,9 @@
-package io.github.aedev.flow.discord
+package com.zovera.tv.discord
 
 import android.app.Activity
 import android.content.Context
 import android.os.SystemClock
-import io.github.aedev.flow.R
+import com.zovera.tv.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

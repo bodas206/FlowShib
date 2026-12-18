@@ -1,4 +1,4 @@
-package io.github.aedev.flow.discord
+package com.zovera.tv.discord
 
 class DiscordPlaybackSelector {
     fun select(

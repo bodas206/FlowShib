@@ -1,4 +1,4 @@
-package io.github.aedev.flow.updater
+package com.zovera.tv.updater
 
 import android.app.PendingIntent
 import android.content.Context
@@ -21,12 +21,12 @@ import androidx.work.WorkManager
 import androidx.work.WorkRequest
 import androidx.work.workDataOf
 import dagger.hilt.android.qualifiers.ApplicationContext
-import io.github.aedev.flow.data.update.AppRelease
-import io.github.aedev.flow.data.update.InstallEvent
-import io.github.aedev.flow.data.update.InstallPhase
-import io.github.aedev.flow.data.update.UpdateDownload
-import io.github.aedev.flow.data.update.UpdateFailure
-import io.github.aedev.flow.data.update.on
+import com.zovera.tv.data.update.AppRelease
+import com.zovera.tv.data.update.InstallEvent
+import com.zovera.tv.data.update.InstallPhase
+import com.zovera.tv.data.update.UpdateDownload
+import com.zovera.tv.data.update.UpdateFailure
+import com.zovera.tv.data.update.on
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

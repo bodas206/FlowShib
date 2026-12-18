@@ -1,0 +1,66 @@
+package com.zovera.tv.ui.components.musicplayer.full
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.zovera.tv.data.local.MusicButtonStyle
+import com.zovera.tv.ui.components.musicplayer.controls.ClassicTransport
+import com.zovera.tv.ui.components.musicplayer.controls.VintageTransport
+import com.zovera.tv.ui.components.shared.MediaPlaybackControls
+import com.zovera.tv.ui.components.shared.SkipDirection
+import com.zovera.tv.ui.screens.music.MusicPlayerUiState
+import com.zovera.tv.ui.screens.music.MusicPlayerViewModel
+
+/** The full player's transport in the user's [style]; Modern is the [split] or pill transport, Classic may have a [plainPlay] button. */
+@Composable
+internal fun NowPlayingTransport(
+    style: MusicButtonStyle,
+    split: Boolean,
+    plainPlay: Boolean,
+    uiState: MusicPlayerUiState,
+    isBuffering: Boolean,
+    viewModel: MusicPlayerViewModel,
+    onPreviewDirectionChange: (SkipDirection?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    when (style) {
+        MusicButtonStyle.MODERN -> {
+            MediaPlaybackControls(
+                isPlaying = uiState.isPlaying,
+                isBuffering = isBuffering,
+                onPreviousClick = { viewModel.skipToPrevious() },
+                onPlayPauseToggle = { viewModel.togglePlayPause() },
+                onNextClick = { viewModel.skipToNext() },
+                modifier = modifier,
+                onPreviewDirectionChange = onPreviewDirectionChange,
+                split = split,
+            )
+        }
+
+        MusicButtonStyle.CLASSIC -> {
+            ClassicTransport(
+                isPlaying = uiState.isPlaying,
+                isBuffering = isBuffering,
+                shuffleEnabled = uiState.shuffleEnabled,
+                repeatMode = uiState.repeatMode,
+                onShuffleClick = { viewModel.toggleShuffle() },
+                onPreviousClick = { viewModel.skipToPrevious() },
+                onPlayPauseToggle = { viewModel.togglePlayPause() },
+                onNextClick = { viewModel.skipToNext() },
+                onRepeatClick = { viewModel.toggleRepeat() },
+                modifier = modifier,
+                plainPlay = plainPlay,
+            )
+        }
+
+        MusicButtonStyle.VINTAGE -> {
+            VintageTransport(
+                isPlaying = uiState.isPlaying,
+                isBuffering = isBuffering,
+                onPreviousClick = { viewModel.skipToPrevious() },
+                onPlayPauseToggle = { viewModel.togglePlayPause() },
+                onNextClick = { viewModel.skipToNext() },
+                modifier = modifier,
+            )
+        }
+    }
+}

@@ -1,4 +1,4 @@
-package io.github.aedev.flow.discord
+package com.zovera.tv.discord
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow

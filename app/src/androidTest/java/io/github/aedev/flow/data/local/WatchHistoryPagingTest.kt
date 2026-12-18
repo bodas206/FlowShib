@@ -1,10 +1,10 @@
-package io.github.aedev.flow.data.local
+package com.zovera.tv.data.local
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.aedev.flow.data.local.dao.WatchHistoryDao
-import io.github.aedev.flow.data.local.entity.WatchHistoryEntity
+import com.zovera.tv.data.local.dao.WatchHistoryDao
+import com.zovera.tv.data.local.entity.WatchHistoryEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking

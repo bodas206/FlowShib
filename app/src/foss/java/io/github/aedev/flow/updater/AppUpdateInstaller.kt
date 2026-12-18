@@ -1,9 +1,9 @@
-package io.github.aedev.flow.updater
+package com.zovera.tv.updater
 
 import android.content.Intent
-import io.github.aedev.flow.data.update.AppRelease
-import io.github.aedev.flow.data.update.InstallPhase
-import io.github.aedev.flow.data.update.UpdateDownload
+import com.zovera.tv.data.update.AppRelease
+import com.zovera.tv.data.update.InstallPhase
+import com.zovera.tv.data.update.UpdateDownload
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

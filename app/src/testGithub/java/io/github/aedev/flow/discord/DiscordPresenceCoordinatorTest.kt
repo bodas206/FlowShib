@@ -1,4 +1,4 @@
-package io.github.aedev.flow.discord
+package com.zovera.tv.discord
 
 import android.app.Activity
 import com.google.common.truth.Truth.assertThat

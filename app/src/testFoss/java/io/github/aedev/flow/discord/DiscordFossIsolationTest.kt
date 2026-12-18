@@ -1,4 +1,4 @@
-package io.github.aedev.flow.discord
+package com.zovera.tv.discord
 
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
@@ -7,12 +7,12 @@ class DiscordFossIsolationTest {
     @Test
     fun `foss classpath excludes functional Discord implementation`() {
         val forbiddenClasses = listOf(
-            "io.github.aedev.flow.discord.DiscordTokenStore",
-            "io.github.aedev.flow.discord.DiscordAuthTokens",
-            "io.github.aedev.flow.discord.DiscordPlaybackSource",
-            "io.github.aedev.flow.discord.DiscordPresenceCoordinator",
-            "io.github.aedev.flow.discord.KizzyDiscordPresenceTransport",
-            "io.github.aedev.flow.discord.KizzyGatewayProtocol",
+            "com.zovera.tv.discord.DiscordTokenStore",
+            "com.zovera.tv.discord.DiscordAuthTokens",
+            "com.zovera.tv.discord.DiscordPlaybackSource",
+            "com.zovera.tv.discord.DiscordPresenceCoordinator",
+            "com.zovera.tv.discord.KizzyDiscordPresenceTransport",
+            "com.zovera.tv.discord.KizzyGatewayProtocol",
         )
 
         forbiddenClasses.forEach { className ->
