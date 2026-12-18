@@ -39,15 +39,30 @@ class AkwamProvider : Provider {
     }
 
     override suspend fun latest(): List<TitleRow> {
-        // Its two index pages carry the same cards as its search results, so the
-        // same parser reads them: newest films, then newest series.
-        val pages = listOf("$base/movies", "$base/movies?page=2", "$base/series", "$base/series?page=2")
-        return pages.flatMap { url ->
-            runCatching {
-                val html = Http.get(url, referer = "$base/")
-                rowsOf(Jsoup.parse(html, url))
-            }.getOrDefault(emptyList())
-        }.distinctBy { it.url }
+        // Its own index pages, including its per-year archive, which is where the
+        // year chips get something real to show. Every page carries the same
+        // cards as its search results, so the same parser reads them all.
+        val year = java.time.LocalDate.now().year
+        val pages = buildList {
+            add("$base/movies")
+            add("$base/series")
+            // The year before last, so a year chip has content even in January.
+            for (y in listOf(year - 1, year - 2)) {
+                add("$base/movies?year=$y")
+                add("$base/series?year=$y")
+            }
+        }
+        // Asked at the same time: six pages one after another is a slow first screen.
+        return kotlinx.coroutines.coroutineScope {
+            pages.map { url ->
+                kotlinx.coroutines.async {
+                    runCatching {
+                        val html = Http.get(url, referer = "$base/")
+                        rowsOf(Jsoup.parse(html, url))
+                    }.getOrDefault(emptyList())
+                }
+            }.map { it.await() }.flatten().distinctBy { it.url }
+        }
     }
 
     private fun rowsOf(doc: Document): List<TitleRow> =

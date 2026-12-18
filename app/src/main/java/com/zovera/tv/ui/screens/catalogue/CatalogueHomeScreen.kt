@@ -141,14 +141,20 @@ private fun CatalogueBody(
 
     Column(Modifier.fillMaxSize().padding(padding)) {
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             items(chips) { chip: ChipSpec ->
                 FilterChip(
                     selected = chip == selected,
                     onClick = { selected = chip },
-                    label = { Text(chip.label) },
+                    label = {
+                        Text(
+                            chip.label,
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
+                    },
                 )
             }
         }
