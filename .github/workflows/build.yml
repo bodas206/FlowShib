@@ -24,8 +24,9 @@ on:
         type: boolean
         default: false
 
+# A hand-asked look run must not be cancelled by an ordinary push.
 concurrency:
-  group: build-${{ github.ref }}
+  group: build-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
