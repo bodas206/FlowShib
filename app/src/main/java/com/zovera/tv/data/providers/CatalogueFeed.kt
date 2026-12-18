@@ -32,7 +32,17 @@ object CatalogueFeed {
         val rows = withContext(Dispatchers.IO) {
             coroutineScope {
                 providers.map { provider ->
-                    async { runCatching { provider.latest() }.getOrDefault(emptyList()) }
+                    async {
+                        val rows = runCatching { provider.latest() }.getOrElse { error ->
+                            android.util.Log.w("Zovera", "feed: ${provider.id} failed: ${error.message}")
+                            emptyList()
+                        }
+                        // How many rows each source actually gave: a source that
+                        // answers nothing is not a source, and the home screen
+                        // must not pretend otherwise.
+                        android.util.Log.w("Zovera", "feed: ${provider.id} rows=${rows.size}")
+                        rows
+                    }
                 }.awaitAll().flatten()
             }
         }
