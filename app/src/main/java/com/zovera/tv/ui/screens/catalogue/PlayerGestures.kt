@@ -8,6 +8,7 @@ package com.zovera.tv.ui.screens.catalogue
 
 import android.app.Activity
 import android.media.AudioManager
+import android.util.Log
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -51,10 +52,12 @@ fun PlayerGestureLayer(
                         when {
                             offset.x < third -> {
                                 engine.seekTo((engine.currentPosition - SEEK_STEP_MS).coerceAtLeast(0L))
+                                Log.w("Zovera", "touch: double tap left, now ${engine.currentPosition}")
                                 onHud("‏-10 ثانية")
                             }
                             offset.x > size.width - third -> {
                                 engine.seekTo(engine.currentPosition + SEEK_STEP_MS)
+                                Log.w("Zovera", "touch: double tap right, now ${engine.currentPosition}")
                                 onHud("‏+10 ثانية")
                             }
                             else -> onTap()
@@ -100,17 +103,19 @@ fun PlayerGestureLayer(
                                     val delta = (totalX / size.width * SCRUB_SPAN_MS).toLong()
                                     val target = (scrubFrom + delta).coerceIn(0L, duration)
                                     engine.seekTo(target)
+                                    Log.w("Zovera", "touch: scrub to $target")
                                     onHud(clock(target))
                                 }
                             }
                             BRIGHTNESS -> {
-                                val level = (brightnessFrom - totalY / size.height * 1.4f).coerceIn(0.02f, 1f)
+                                val level = (brightnessFrom - totalY / size.height * 1.0f).coerceIn(0.02f, 1f)
                                 val window = activity?.window
                                 if (window != null) {
                                     val attrs = window.attributes
                                     attrs.screenBrightness = level
                                     window.attributes = attrs
                                 }
+                                Log.w("Zovera", "touch: brightness ${(level * 100).roundToInt()}")
                                 onHud("السطوع ${(level * 100).roundToInt()}%")
                             }
                             VOLUME -> {
@@ -120,6 +125,7 @@ fun PlayerGestureLayer(
                                     val step = (-totalY / size.height * max).roundToInt()
                                     val level = (volumeFrom + step).coerceIn(0, max)
                                     manager.setStreamVolume(AudioManager.STREAM_MUSIC, level, 0)
+                                    Log.w("Zovera", "touch: volume $level of $max")
                                     onHud("الصوت ${(level * 100 / max)}%")
                                 }
                             }

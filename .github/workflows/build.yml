@@ -203,8 +203,11 @@ jobs:
             adb exec-out screencap -p > screens/04-player.png
             # The touches he asked for, each photographed as it says what it did.
             # Two taps in one shell so they land inside the double-tap window.
-            adb shell "input tap 250 320; input tap 250 320"
+            adb shell "input tap 250 320 & sleep 0.1; input tap 250 320"
             adb exec-out screencap -p > screens/05-seek.png
+            # A sideways drag scrubs the film; the word it puts up is the clock.
+            adb shell input swipe 250 320 120 320 500
+            adb exec-out screencap -p > screens/05b-scrub.png
             # A drag up on the right half is the sound, a drag down on the left
             # half is the brightness.
             adb shell input swipe 250 430 250 240 400
