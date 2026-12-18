@@ -159,17 +159,10 @@ fun HomeScreen(
             hideOnScroll = topBarHideOnScroll,
             header = {
                 FlowTopBar(
-                    title = {
-                        Text(
-                            stringResource(R.string.app_name_uppercase),
-                            modifier = logoClicks,
-                            style =
-                                MaterialTheme.typography.titleLarge.copy(
-                                    fontWeight = FontWeight.ExtraBold,
-                                    letterSpacing = 1.sp,
-                                ),
-                        )
-                    },
+                    // The mark alone, with no wordmark beside it: his mark is
+                    // the name of the app, and a second spelling of it in text
+                    // only crowds the bar.
+                    title = {},
                     leading =
                         if (showAppLogoIcon) {
                             {

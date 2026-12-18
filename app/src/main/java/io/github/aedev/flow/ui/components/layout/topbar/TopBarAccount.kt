@@ -30,8 +30,7 @@ fun topBarAccount(
     settings: TopBarAccountSettings,
     crowded: Boolean,
 ): TopBarAccount =
-    when {
-        !settings.showProfile -> TopBarAccount.SETTINGS_ONLY
-        settings.settingsInProfileMenu || crowded -> TopBarAccount.PROFILE_WITH_SETTINGS
-        else -> TopBarAccount.PROFILE_AND_SETTINGS
-    }
+    // No avatar in the bar: he does not want a profile initial up there, and
+    // Library is where the profile lives. Settings keeps its own icon, so
+    // nothing is lost by dropping the other two arrangements.
+    TopBarAccount.SETTINGS_ONLY
