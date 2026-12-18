@@ -11,4 +11,19 @@
             <certificates src="user" />
         </trust-anchors>
     </base-config>
+    <!--
+      One source's image and media CDN serves a leaf certificate without its
+      intermediate. The intermediate is public, so it ships in the app and normal
+      validation stays on: nothing is disabled, and only that CDN gets the extra
+      anchor. Without this its posters fail to load while its pages load fine,
+      which is exactly what a blank grid looks like.
+    -->
+    <domain-config>
+        <domain includeSubdomains="true">dl365s.com</domain>
+        <trust-anchors>
+            <certificates src="@raw/akwam_intermediate" />
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </domain-config>
 </network-security-config>

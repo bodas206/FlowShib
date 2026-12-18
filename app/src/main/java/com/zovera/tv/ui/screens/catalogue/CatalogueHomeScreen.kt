@@ -95,18 +95,15 @@ fun CatalogueHomeScreen(
                     )
                 },
                 actions = {
+                    // Settings comes from the bar's own global actions, so only
+                    // search is added here: one icon each, never two gears.
                     IconButton(onClick = onSearch) {
                         Icon(
                             Icons.Outlined.Search,
                             contentDescription = stringResource(com.zovera.tv.R.string.search),
                         )
                     }
-                    IconButton(onClick = onSettings) {
-                        Icon(
-                            Icons.Outlined.Settings,
-                            contentDescription = stringResource(com.zovera.tv.R.string.settings),
-                        )
-                    }
+
                 },
             )
         },
