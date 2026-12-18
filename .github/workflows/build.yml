@@ -213,12 +213,12 @@ jobs:
             # fullscreen at the end of the film's own bottom bar.
             adb shell input tap 160 146
             sleep 2
-            adb shell input tap 240 210
+            adb shell input tap 240 238
             adb exec-out screencap -p > screens/08-speed.png
             # The controls are still out after the speed press, so the
             # fullscreen button can be pressed straight away.
             sleep 1
-            adb shell input tap 288 210
+            adb shell input tap 288 238
             sleep 12
             adb exec-out screencap -p > screens/09-fullscreen.png
             # Back leaves fullscreen, back again shrinks the film to the mini
