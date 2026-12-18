@@ -116,7 +116,7 @@ fun CatalogueHomeScreen(
             }
             CatalogueUi.Empty -> Box(Modifier.fillMaxSize().padding(padding), Alignment.Center) {
                 Text(
-                    stringResource(com.zovera.tv.R.string.catalogue_empty),
+                    "مفيش حاجة موجودة دلوقتي",
                     style = MaterialTheme.typography.titleMedium,
                 )
             }

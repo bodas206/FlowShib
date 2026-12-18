@@ -96,7 +96,9 @@ fun CatalogueSearchScreen(
                 SearchUi.Searching -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
                 SearchUi.Nothing -> Box(Modifier.fillMaxSize(), Alignment.Center) {
                     Text(
-                        stringResource(com.zovera.tv.R.string.catalogue_nothing_found),
+                        // Arabic on every device: the catalogue speaks one
+                        // language whatever the phone is set to.
+                        "مش موجود",
                         style = MaterialTheme.typography.titleMedium,
                     )
                 }
