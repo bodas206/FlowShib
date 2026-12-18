@@ -89,11 +89,9 @@ fun NavGraphBuilder.flowAppGraph(
         )
     }
 
-    val openSearch: () -> Unit = {
-        navController.navigate("catalogue-search")
-        return
-    }
+    val openSearch: () -> Unit = { navController.navigate("catalogue-search") }
 
+    // Kept, unused, so the old route still compiles while the new search settles.
     val legacyOpenSearch: () -> Unit = {
         // With a Search tab in the bar, the icon opens that tab, so Search keeps its state like any other tab.
         if (searchIsTab()) navController.navigateToTab(FlowTab.Search, defaultStartRoute) else navController.navigate("search")
