@@ -228,12 +228,12 @@ jobs:
             adb shell input keyevent 4
             sleep 6
             adb exec-out screencap -p > screens/10-mini.png
-            adb shell input keyevent 4
-            sleep 8
+            # No third back: back on the home tab leaves the app, and the next
+            # taps would land on the launcher.
             adb exec-out screencap -p > screens/11-home.png
             # The mini player is tapped: it opens the title page of what is
             # playing, and the film must carry on rather than start again.
-            adb shell input tap 160 560
+            adb shell input tap 160 520
             sleep 30
             adb exec-out screencap -p > screens/12-resume.png
             # A sideways drag scrubs the film; the word it puts up is the clock.

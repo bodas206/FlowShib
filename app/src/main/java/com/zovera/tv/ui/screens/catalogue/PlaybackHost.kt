@@ -80,7 +80,10 @@ object PlaybackHost {
         val engine = engine(context)
         val playing = current
         // The same film again is not a restart: it comes back where it was.
-        if (playing != null && playing.positionKey == now.positionKey && playing.candidate.url == now.candidate.url) {
+        // Only the title and the episode decide this. The stream address is
+        // signed and changes on every resolve, so comparing it would restart
+        // the film every time he came back to the page.
+        if (playing != null && playing.positionKey == now.positionKey) {
             expanded = true
             Log.w("Zovera", "play: same film, carrying on at ${engine.currentPosition}")
             return
