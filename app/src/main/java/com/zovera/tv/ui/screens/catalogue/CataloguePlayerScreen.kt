@@ -85,11 +85,13 @@ fun CataloguePlayerScreen(
             is PlayState.Ready -> {
                 val candidate = current.candidate
                 DisposableEffect(candidate.url) {
-                    val factory = DefaultHttpDataSource.Factory().apply {
-                        if (candidate.referer.isNotBlank()) setDefaultRequestProperty("Referer", candidate.referer)
-                        if (candidate.origin.isNotBlank()) setDefaultRequestProperty("Origin", candidate.origin)
-                        setUserAgent("Mozilla/5.0")
+                    val headers = buildMap {
+                        if (candidate.referer.isNotBlank()) put("Referer", candidate.referer)
+                        if (candidate.origin.isNotBlank()) put("Origin", candidate.origin)
                     }
+                    val factory = DefaultHttpDataSource.Factory()
+                        .setDefaultRequestProperties(headers)
+                        .setUserAgent("Mozilla/5.0")
                     val mediaSource =
                         if (candidate.hls) {
                             HlsMediaSource.Factory(factory).createMediaSource(MediaItem.fromUri(candidate.url))

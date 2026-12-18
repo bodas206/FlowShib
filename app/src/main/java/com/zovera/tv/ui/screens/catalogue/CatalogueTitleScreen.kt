@@ -85,7 +85,7 @@ private sealed interface TitleUi {
 }
 
 /** Which source a page URL belongs to, read from its host. */
-private fun sourceOf(url: String): String =
+internal fun sourceOf(url: String): String =
     when {
         url.contains("myseed", ignoreCase = true) -> "myseed"
         url.contains("yam", ignoreCase = true) || url.contains("ahwak", ignoreCase = true) -> "yam"
