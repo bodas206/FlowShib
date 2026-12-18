@@ -36,12 +36,6 @@ fun topicCategoryIcon(iconKey: String): ImageVector =
 @StringRes
 fun topicCategoryNameRes(categoryName: String): Int =
     when {
-        // What this app actually offers: films and series, Egyptian and foreign.
-        categoryName.contains("Movies") -> R.string.category_movies
-        categoryName.contains("Series") -> R.string.category_series
-        categoryName.contains("Egyptian") -> R.string.category_egyptian
-        categoryName.contains("Foreign") -> R.string.category_foreign
-        categoryName.contains("Classics") -> R.string.category_classics
         categoryName.contains("Gaming") -> R.string.category_gaming
         categoryName.contains("Music") -> R.string.category_music
         categoryName.contains("Technology") -> R.string.category_technology

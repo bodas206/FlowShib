@@ -106,7 +106,15 @@ class OnboardingViewModel
             }
         }
 
+        /**
+         * The welcome screen, then the app. There is nothing to ask: no taste
+         * picking, no account, no import. One button, and it goes in.
+         */
         fun next() {
+            if (_state.value.step == OnboardingStep.WELCOME) {
+                complete()
+                return
+            }
             val next = OnboardingStep.entries.getOrNull(_state.value.step.index + 1)
             if (next == null) complete() else goTo(next)
         }

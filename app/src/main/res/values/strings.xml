@@ -5931,9 +5931,4 @@
     <string name="search_instead_for">Search instead for %1$s</string>
     <string name="search_did_you_mean">Did you mean %1$s</string>
     <string name="search_age_check_music_results">YouTube asks to sign in for this search. Showing results from YouTube Music.</string>
-    <string name="category_movies">Movies</string>
-    <string name="category_series">Series</string>
-    <string name="category_egyptian">Egyptian</string>
-    <string name="category_foreign">Foreign</string>
-    <string name="category_classics">Classics</string>
 </resources>

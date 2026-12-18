@@ -136,7 +136,9 @@ fun OnboardingScreen(
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                             viewModel.next()
                         },
-                        onRestore = { viewModel.goTo(OnboardingStep.IMPORT) },
+                        // No restore link: there is nothing to restore yet, and
+                        // a link that leads nowhere is worse than no link.
+                        onRestore = {},
                     )
                 }
             },
