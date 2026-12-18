@@ -198,8 +198,12 @@ jobs:
             adb shell input tap 182 206
             sleep 25
             adb exec-out screencap -p > screens/04-player.png
-            # The fullscreen button sits at the top end of the player.
-            adb shell input tap 288 56
+            # The controls put themselves away after a few seconds, so a tap
+            # brings them back before the button is pressed. The fullscreen
+            # button is the last thing in the top row.
+            adb shell input tap 160 300
+            sleep 2
+            adb shell input tap 288 28
             sleep 8
             adb exec-out screencap -p > screens/05-fullscreen.png
             # Back once leaves fullscreen, back again shrinks the film to the mini

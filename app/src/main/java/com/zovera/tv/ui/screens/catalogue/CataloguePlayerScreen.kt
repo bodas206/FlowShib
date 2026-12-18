@@ -8,6 +8,7 @@ package com.zovera.tv.ui.screens.catalogue
 
 import android.app.Activity
 import android.content.pm.ActivityInfo
+import android.util.Log
 import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -104,16 +105,24 @@ fun CataloguePlayerScreen(
             val feed = CatalogueFeed.latest()
             feed.firstOrNull { it.pageUrl == pageUrl || it.id == pageUrl }
                 ?: Catalog.open(sourceOf(pageUrl), pageUrl)
-        }.getOrNull()?.let { work ->
+        }.onFailure { Log.w(TAG, "play: no work for $pageUrl", it) }
+            .getOrNull()?.let { work ->
             if (work.kind == Work.Kind.SERIES && episodeRefs.isEmpty()) {
                 episodeRefs = runCatching { Catalog.episodes(work) }.getOrDefault(emptyList())
             }
             val chosen = episodeRefs.getOrNull(episodeKey)
-            val candidates = runCatching {
-                if (chosen == null) Catalog.streams(work).candidates
-                else Catalog.streamsFor(work, listOf(chosen)).candidates
-            }.getOrDefault(emptyList())
-            val playable = candidates.filter { it.unwrap is Unwrap.None }
+            val streams = runCatching {
+                if (chosen == null) Catalog.streams(work)
+                else Catalog.streamsFor(work, listOf(chosen))
+            }.onFailure { Log.w(TAG, "play: ${work.title} streams threw", it) }
+                .getOrElse { Catalog.Streams() }
+            Log.w(
+                TAG,
+                "play: ${work.title} rows=" + work.rows.map { it.source + " " + it.url } +
+                    " candidates=" + streams.candidates.map { it.quality + " " + it.url } +
+                    " errors=" + streams.errors,
+            )
+            val playable = streams.candidates.filter { it.unwrap is Unwrap.None }
             if (playable.isEmpty()) PlayState.Failed
             else {
                 val key = if (work.kind == Work.Kind.SERIES) "$pageUrl#$episodeKey" else pageUrl
@@ -379,6 +388,8 @@ private fun PlayerControls(
         }
     }
 }
+
+private const val TAG = "Zovera"
 
 private val SPEEDS = listOf(1f, 1.25f, 1.5f, 2f, 0.75f)
 
