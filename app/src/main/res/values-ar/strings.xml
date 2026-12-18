@@ -5837,4 +5837,5 @@
     <string name="search_did_you_mean">هل تقصد %1$s</string>
     <string name="player_live_time_behind">-%1$s</string>
     <string name="catalogue_empty">مفيش حاجة موجودة دلوقتي</string>
+    <string name="catalogue_nothing_found">مش موجود</string>
 </resources>

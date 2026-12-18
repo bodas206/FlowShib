@@ -81,7 +81,20 @@ fun NavGraphBuilder.flowAppGraph(
     searchIsTab: () -> Boolean = { false },
     showTopBarSearch: () -> Boolean = { true },
 ) {
+    // Search over our catalogue, not over YouTube: one screen, one field, and
+    // «مش موجود» when there is nothing to show.
+    page("catalogue-search") {
+        io.github.aedev.flow.ui.screens.catalogue.CatalogueSearchScreen(
+            onOpen = { work -> navController.navigate("work/${java.net.URLEncoder.encode(work.id, "UTF-8")}") },
+        )
+    }
+
     val openSearch: () -> Unit = {
+        navController.navigate("catalogue-search")
+        return
+    }
+
+    val legacyOpenSearch: () -> Unit = {
         // With a Search tab in the bar, the icon opens that tab, so Search keeps its state like any other tab.
         if (searchIsTab()) navController.navigateToTab(FlowTab.Search, defaultStartRoute) else navController.navigate("search")
     }
