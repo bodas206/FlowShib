@@ -89,6 +89,23 @@ fun NavGraphBuilder.flowAppGraph(
         )
     }
 
+    // A title, and the player for it. The id is the work's own page address,
+    // which is what the catalogue keys a work by.
+    page("work/{workId}") { entry ->
+        val raw = entry.arguments?.getString("workId").orEmpty()
+        val url = runCatching { java.net.URLDecoder.decode(raw, "UTF-8") }.getOrDefault(raw)
+        io.github.aedev.flow.ui.screens.catalogue.CatalogueTitleScreen(
+            pageUrl = url,
+            onPlay = { work -> navController.navigate("play/${java.net.URLEncoder.encode(work.pageUrl, "UTF-8")}") },
+        )
+    }
+
+    page("play/{workId}") { entry ->
+        val raw = entry.arguments?.getString("workId").orEmpty()
+        val url = runCatching { java.net.URLDecoder.decode(raw, "UTF-8") }.getOrDefault(raw)
+        io.github.aedev.flow.ui.screens.catalogue.CataloguePlayerScreen(pageUrl = url)
+    }
+
     val openSearch: () -> Unit = { navController.navigate("catalogue-search") }
 
     // Kept, unused, so the old route still compiles while the new search settles.
