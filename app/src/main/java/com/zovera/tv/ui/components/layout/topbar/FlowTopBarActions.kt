@@ -45,7 +45,11 @@ internal fun FlowGlobalActionsRow(crowded: Boolean) {
     val unreadCount by actions.unreadNotifications.collectAsStateWithLifecycle()
     val settings = actions.account.collectAsStateWithLifecycle().value ?: return
 
-    if (settings.showNotifications) {
+    // No bell. It existed to tell him about new videos on channels he
+    // subscribed to, and this app has no channels and no subscriptions. What
+    // replaces it is an episode alert from the library, when that exists; a bell
+    // with nothing behind it is a promise the app cannot keep.
+    if (false && settings.showNotifications) {
         FlowNotificationsAction(
             unreadCount = unreadCount,
             onClick = actions.onOpenNotifications,
