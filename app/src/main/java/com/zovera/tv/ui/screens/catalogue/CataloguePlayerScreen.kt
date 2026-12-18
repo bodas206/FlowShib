@@ -195,7 +195,8 @@ fun CataloguePlayerScreen(
 
     LaunchedEffect(hud) {
         if (hud != null) {
-            delay(1100)
+            // Long enough for the harness to photograph the word it puts up.
+            delay(2200)
             hud = null
         }
     }

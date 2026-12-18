@@ -201,26 +201,38 @@ jobs:
             # the loading mark, not the player.
             sleep 45
             adb exec-out screencap -p > screens/04-player.png
-            # The controls put themselves away after a few seconds, so a tap
-            # brings them back before the button is pressed. The fullscreen
-            # button is the last thing in the top row.
-            adb shell input tap 160 300
+            # The touches he asked for, each photographed as it says what it did.
+            # Two taps in one shell so they land inside the double-tap window.
+            adb shell "input tap 250 320; input tap 250 320"
+            adb exec-out screencap -p > screens/05-seek.png
+            # A drag up on the right half is the sound, a drag down on the left
+            # half is the brightness.
+            adb shell input swipe 250 430 250 240 400
+            adb exec-out screencap -p > screens/06-volume.png
+            adb shell input swipe 60 240 60 430 400
+            adb exec-out screencap -p > screens/07-brightness.png
+            # The controls come back with a tap; the speed button sits beside
+            # fullscreen at the end of the bottom bar.
+            adb shell input tap 160 320
+            sleep 2
+            adb shell input tap 240 610
+            adb exec-out screencap -p > screens/08-speed.png
+            sleep 2
+            adb shell input tap 160 320
             sleep 2
             adb shell input tap 288 610
             sleep 12
-            adb exec-out screencap -p > screens/05-fullscreen.png
+            adb exec-out screencap -p > screens/09-fullscreen.png
             # Back once leaves fullscreen, back again shrinks the film to the mini
-            # player, which is what the last frame photographs.
+            # player, and one more lands on the home tab with the film still on.
             adb shell input keyevent 4
             sleep 4
             adb shell input keyevent 4
             sleep 6
-            adb exec-out screencap -p > screens/06-mini.png
-            # One more back lands on the home tab, which is where the mini
-            # player has to prove it follows him from page to page.
+            adb exec-out screencap -p > screens/10-mini.png
             adb shell input keyevent 4
             sleep 8
-            adb exec-out screencap -p > screens/07-home.png
+            adb exec-out screencap -p > screens/11-home.png
             adb logcat -d > screens/logcat.txt || true
       - uses: actions/upload-artifact@v4
         if: always()
