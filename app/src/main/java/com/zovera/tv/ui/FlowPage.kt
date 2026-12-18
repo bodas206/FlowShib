@@ -28,6 +28,14 @@ internal fun NavGraphBuilder.page(
         val scope = this
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             CompositionLocalProvider(LocalPageAnimationScope provides scope) { scope.content(entry) }
+            // The film follows him from page to page: every screen carries the
+            // mini player, and it is absent whenever nothing is playing or the
+            // full player is open.
+            com.zovera.tv.ui.screens.catalogue.MiniPlayer(
+                modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter),
+                onExpand = { com.zovera.tv.ui.screens.catalogue.PlaybackHost.expand() },
+                onClose = { com.zovera.tv.ui.screens.catalogue.PlaybackHost.close() },
+            )
         }
     }
 }
