@@ -7,6 +7,7 @@
 package com.zovera.tv.ui.screens.catalogue
 
 import android.content.Context
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -81,6 +82,7 @@ object PlaybackHost {
         // The same film again is not a restart: it comes back where it was.
         if (playing != null && playing.positionKey == now.positionKey && playing.candidate.url == now.candidate.url) {
             expanded = true
+            Log.w("Zovera", "play: same film, carrying on at ${engine.currentPosition}")
             return
         }
         rememberPosition()
@@ -94,6 +96,7 @@ object PlaybackHost {
         val source = ProgressiveMediaSource.Factory(factory)
             .createMediaSource(MediaItem.fromUri(now.candidate.url))
         val resumeAt = PlaybackPositions.resumeAt(context, now.positionKey, 0L)
+        Log.w("Zovera", "play: ${now.title} from $resumeAt")
         engine.setMediaSource(source)
         if (resumeAt > 0L) engine.seekTo(resumeAt)
         engine.prepare()
