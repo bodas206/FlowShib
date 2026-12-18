@@ -137,6 +137,14 @@ jobs:
             # after the rows do, so a short wait photographs an empty grid.
             sleep 40
             adb exec-out screencap -p > screens/02-after-tap.png
+            # A card, then its page, then the play button: the three steps a
+            # person actually takes, photographed in order.
+            adb shell input tap 143 510
+            sleep 15
+            adb exec-out screencap -p > screens/03-title.png
+            adb shell input tap 620 700
+            sleep 25
+            adb exec-out screencap -p > screens/04-player.png
             adb logcat -d > screens/logcat.txt || true
       - uses: actions/upload-artifact@v4
         if: always()
