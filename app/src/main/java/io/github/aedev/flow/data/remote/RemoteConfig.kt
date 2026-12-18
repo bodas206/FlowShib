@@ -46,12 +46,24 @@ object RemoteConfig {
      * logoUrl         string the mark to draw; empty means the bundled one
      * flags           object named switches, all off unless listed true
      * content.metadataUrl  string|null where the catalogue metadata lives
+     * update.latestVersionCode   int  the newest build that exists
+     * update.minimumVersionCode  int  below this the app will not continue
+     * update.apkUrl              string where that build downloads from
+     * update.notes               string what changed, shown on the update sheet
+     *
+     * The update block is reserved now and read now, so a release is: upload
+     * the APK, edit these four values. No new code path later, and no renaming
+     * that would cost a release.
      */
     data class Values(
         val schemaVersion: Int = 0,
         val logoUrl: String = "",
         val flags: Map<String, Boolean> = emptyMap(),
         val metadataUrl: String = "",
+        val latestVersionCode: Int = 0,
+        val minimumVersionCode: Int = 0,
+        val apkUrl: String = "",
+        val notes: String = "",
     ) {
         val isUsable: Boolean get() = schemaVersion > 0
     }
@@ -106,6 +118,10 @@ object RemoteConfig {
             logoUrl = json.optString("logoUrl", "").trim(),
             flags = flags,
             metadataUrl = json.optJSONObject("content")?.optString("metadataUrl", "").orEmpty(),
+            latestVersionCode = json.optJSONObject("update")?.optInt("latestVersionCode", 0) ?: 0,
+            minimumVersionCode = json.optJSONObject("update")?.optInt("minimumVersionCode", 0) ?: 0,
+            apkUrl = json.optJSONObject("update")?.optString("apkUrl", "").orEmpty(),
+            notes = json.optJSONObject("update")?.optString("notes", "").orEmpty(),
         )
     }.getOrNull()
 
