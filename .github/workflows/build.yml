@@ -199,9 +199,16 @@ jobs:
             sleep 25
             adb exec-out screencap -p > screens/04-player.png
             # The fullscreen button sits at the top end of the player.
-            adb shell input tap 300 28
+            adb shell input tap 288 56
             sleep 8
             adb exec-out screencap -p > screens/05-fullscreen.png
+            # Back once leaves fullscreen, back again shrinks the film to the mini
+            # player, which is what the last frame photographs.
+            adb shell input keyevent 4
+            sleep 4
+            adb shell input keyevent 4
+            sleep 6
+            adb exec-out screencap -p > screens/06-mini.png
             adb logcat -d > screens/logcat.txt || true
       - uses: actions/upload-artifact@v4
         if: always()
