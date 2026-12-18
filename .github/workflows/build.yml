@@ -79,8 +79,13 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 900
           script: |
-            adb install -r $(ls app/build/outputs/apk/foss/debug/*.apk | head -1)
-            adb shell am start -n io.github.aedev.flow/.MainActivity
+            APK=$(ls app/build/outputs/apk/foss/debug/*.apk | head -1)
+            adb install -r "$APK"
+            # The package name is read from the APK, not assumed: a debug build
+            # carries its own suffix and a wrong name launches nothing.
+            PKG=$($ANDROID_HOME/build-tools/35.0.0/aapt2 dump badging "$APK" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p")
+            echo "package=$PKG"
+            adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
             sleep 30
             adb exec-out screencap -p > screens-android-${{ matrix.api }}.png
       - uses: actions/upload-artifact@v4
