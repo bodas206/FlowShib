@@ -83,10 +83,11 @@ fun CatalogueHomeScreen(
             FlowTopBar(
                 title = {},
                 leading = {
-                    androidx.compose.foundation.Image(
-                        painter = painterResource(io.github.aedev.flow.R.drawable.z_mark),
-                        contentDescription = null,
-                        modifier = Modifier.size(32.dp),
+                    // The name, not the mark alone: he wants the word here.
+                    Text(
+                        text = stringResource(io.github.aedev.flow.R.string.app_name),
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+                        modifier = Modifier.padding(start = 4.dp),
                     )
                 },
                 actions = {
