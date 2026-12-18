@@ -35,7 +35,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import io.github.aedev.flow.ui.components.layout.topbar.FlowTopBar
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,6 +63,8 @@ import io.github.aedev.flow.data.providers.filterBy
 fun CatalogueHomeScreen(
     modifier: Modifier = Modifier,
     onOpen: (Work) -> Unit,
+    onSearch: () -> Unit = {},
+    onSettings: () -> Unit = {},
 ) {
     val state by produceState<CatalogueUi>(CatalogueUi.Loading) {
         value = runCatching { CatalogueFeed.latest() }
@@ -67,7 +74,38 @@ fun CatalogueHomeScreen(
             )
     }
 
-    Scaffold(modifier = modifier.fillMaxSize()) { padding ->
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            // The bar the rest of the app has: his mark on the leading side, the
+            // two actions that exist on the trailing one. It carries the status
+            // bar inset, so the chips start under it rather than at the edge.
+            FlowTopBar(
+                title = {},
+                leading = {
+                    androidx.compose.foundation.Image(
+                        painter = painterResource(io.github.aedev.flow.R.drawable.z_mark),
+                        contentDescription = null,
+                        modifier = Modifier.size(32.dp),
+                    )
+                },
+                actions = {
+                    IconButton(onClick = onSearch) {
+                        Icon(
+                            androidx.compose.material.icons.Icons.Outlined.Search,
+                            contentDescription = stringResource(io.github.aedev.flow.R.string.search),
+                        )
+                    }
+                    IconButton(onClick = onSettings) {
+                        Icon(
+                            androidx.compose.material.icons.Icons.Outlined.Settings,
+                            contentDescription = stringResource(io.github.aedev.flow.R.string.settings),
+                        )
+                    }
+                },
+            )
+        },
+    ) { padding ->
         when (val current = state) {
             CatalogueUi.Loading -> Box(Modifier.fillMaxSize().padding(padding), Alignment.Center) {
                 CircularProgressIndicator()

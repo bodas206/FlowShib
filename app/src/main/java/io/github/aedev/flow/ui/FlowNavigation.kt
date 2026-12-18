@@ -117,6 +117,8 @@ fun NavGraphBuilder.flowAppGraph(
         // and Flow's feed is left where it is, unused, rather than adapted.
         io.github.aedev.flow.ui.screens.catalogue.CatalogueHomeScreen(
             onOpen = { work -> navController.navigate("work/${java.net.URLEncoder.encode(work.id, "UTF-8")}") },
+            onSearch = openSearch,
+            onSettings = { navController.navigate("settings") },
         )
     }
 
