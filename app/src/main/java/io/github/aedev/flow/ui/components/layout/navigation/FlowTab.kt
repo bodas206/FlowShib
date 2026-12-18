@@ -96,9 +96,11 @@ fun visibleFlowTabs(
 ): List<FlowTab> {
     val enabled =
         buildSet {
-            // FlowShib has no Shorts, no subscriptions and no music: those
-            // destinations only mean something with YouTube behind them.
+            // No Shorts and no subscriptions: those only mean something as a
+            // YouTube surface. Music stays, because the music itself is the one
+            // place YouTube is still the engine behind a tab the user sees.
             if (visibility.home) add(FlowTab.Home)
+            if (visibility.music) add(FlowTab.Music)
             add(FlowTab.Library)
             if (visibility.search) add(FlowTab.Search)
             if (visibility.categories) add(FlowTab.Explore)
