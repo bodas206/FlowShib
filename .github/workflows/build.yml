@@ -188,6 +188,10 @@ jobs:
             adb exec-out screencap -p > screens/02-after-tap.png
             # A card, then its page, then the play button: the three steps a
             # person actually takes, photographed in order.
+            # The Series chip first, so the card below it opens a series and the
+            # episode strip is in the picture.
+            adb shell input tap 250 120
+            sleep 8
             adb shell input tap 60 240
             sleep 15
             adb exec-out screencap -p > screens/03-title.png
