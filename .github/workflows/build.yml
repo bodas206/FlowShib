@@ -131,7 +131,7 @@ jobs:
             APK=$(ls app/build/outputs/apk/foss/debug/*.apk | head -1); PKG=$($ANDROID_HOME/build-tools/35.0.0/aapt2 dump badging "$APK" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p"); echo "launching $PKG from $APK"; adb install -r "$APK"; sleep 3; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
             sleep 25
             adb exec-out screencap -p > screens/01-first-open.png
-            adb shell input tap 540 1800
+            adb shell input tap 160 592
             # Long enough for the first page of artwork to arrive and paint: the
             # catalogue's images come from a CDN and land about fifteen seconds
             # after the rows do, so a short wait photographs an empty grid.
@@ -139,10 +139,10 @@ jobs:
             adb exec-out screencap -p > screens/02-after-tap.png
             # A card, then its page, then the play button: the three steps a
             # person actually takes, photographed in order.
-            adb shell input tap 143 510
+            adb shell input tap 60 240
             sleep 15
             adb exec-out screencap -p > screens/03-title.png
-            adb shell input tap 370 290
+            adb shell input tap 160 250
             sleep 25
             adb exec-out screencap -p > screens/04-player.png
             adb logcat -d > screens/logcat.txt || true
