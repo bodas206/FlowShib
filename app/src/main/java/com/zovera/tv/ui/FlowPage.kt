@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -31,8 +32,13 @@ internal fun NavGraphBuilder.page(
             // The film follows him from page to page: every screen carries the
             // mini player, and it is absent whenever nothing is playing or the
             // full player is open.
+            // The bar and the gesture area sit under the page, so the film
+            // rides above them instead of hiding behind them.
+            val insets = com.zovera.tv.ui.components.layout.LocalFlowBottomInsets.current
             com.zovera.tv.ui.screens.catalogue.MiniPlayer(
-                modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter),
+                modifier = Modifier
+                    .align(androidx.compose.ui.Alignment.BottomCenter)
+                    .padding(bottom = insets.navigationBottom),
                 onExpand = { com.zovera.tv.ui.screens.catalogue.PlaybackHost.expand() },
                 onClose = { com.zovera.tv.ui.screens.catalogue.PlaybackHost.close() },
             )
