@@ -96,6 +96,7 @@ fun NavGraphBuilder.flowAppGraph(
         val url = runCatching { java.net.URLDecoder.decode(raw, "UTF-8") }.getOrDefault(raw)
         com.zovera.tv.ui.screens.catalogue.CatalogueTitleScreen(
             pageUrl = url,
+            onBack = { navController.popBackStack() },
             onPlay = { work -> navController.navigate("play/${java.net.URLEncoder.encode(work.pageUrl, "UTF-8")}") },
         )
     }

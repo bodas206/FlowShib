@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.zovera.tv.ui.components.layout.topbar.FlowTopBar
 import com.zovera.tv.data.providers.Catalog
 import com.zovera.tv.data.providers.CatalogueFeed
 import com.zovera.tv.data.providers.Work
@@ -54,6 +55,7 @@ import com.zovera.tv.data.providers.Work
 fun CatalogueTitleScreen(
     pageUrl: String,
     modifier: Modifier = Modifier,
+    onBack: () -> Unit = {},
     onPlay: (Work) -> Unit,
 ) {
     val state by produceState<TitleUi>(TitleUi.Loading, pageUrl) {
@@ -65,7 +67,10 @@ fun CatalogueTitleScreen(
         }.getOrDefault(TitleUi.Missing)
     }
 
-    Scaffold(modifier = modifier.fillMaxSize()) { padding ->
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = { FlowTopBar(title = {}, onBack = onBack) },
+    ) { padding ->
         when (val current = state) {
             TitleUi.Loading -> Box(Modifier.fillMaxSize().padding(padding), Alignment.Center) {
                 CircularProgressIndicator()

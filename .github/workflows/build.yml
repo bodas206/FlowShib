@@ -142,7 +142,7 @@ jobs:
             adb shell input tap 143 510
             sleep 15
             adb exec-out screencap -p > screens/03-title.png
-            adb shell input tap 620 700
+            adb shell input tap 370 290
             sleep 25
             adb exec-out screencap -p > screens/04-player.png
             adb logcat -d > screens/logcat.txt || true
