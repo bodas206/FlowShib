@@ -126,11 +126,16 @@ jobs:
           script: |
             set -x
             mkdir -p screens
-            adb install -r $(ls app/build/outputs/apk/foss/debug/*.apk | head -1)
+            APK=$(ls app/build/outputs/apk/foss/debug/*.apk | head -1)
+            adb install -r "$APK"
+            # The package name comes from the APK itself: a debug build carries
+            # its own suffix, and a name that does not match launches nothing.
+            PKG=$($ANDROID_HOME/build-tools/35.0.0/aapt2 dump badging "$APK" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p")
+            echo "launching $PKG"
             adb shell wm size 1080x2340
             adb shell wm density 440
             sleep 3
-            adb shell am start -n io.github.aedev.flow/.MainActivity
+            adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
             sleep 25
             adb exec-out screencap -p > screens/01-first-open.png
             adb shell input tap 540 1800
