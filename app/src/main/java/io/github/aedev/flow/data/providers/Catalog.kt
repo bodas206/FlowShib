@@ -19,7 +19,7 @@ object Catalog {
     // Order is the fallback order: the primary first, and akwam behind it, so a
     // source that answers nothing is simply not there.
     private val providers: List<Provider> =
-        listOf(YamProvider(), MySeedProvider(), AkwamProvider(), DramaCafeProvider())
+        listOf(YamProvider(), MySeedProvider(), AkwamProvider())
 
     private fun providerOf(id: String): Provider? = providers.firstOrNull { it.id == id }
 

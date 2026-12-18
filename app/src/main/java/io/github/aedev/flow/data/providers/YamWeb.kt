@@ -77,8 +77,8 @@ object YamWeb {
      */
     suspend fun fetch(context: Context, url: String, referer: String? = null): String? =
         withContext(Dispatchers.Main) {
-            if (com.zovyra.tv.BuildConfig.CI_DIAGNOSTICS) {
-                android.util.Log.i("ZovyraCI", "yamweb start " + url.take(90) +
+            if (false) {
+                android.util.Log.i("FlowShibCI", "yamweb start " + url.take(90) +
                     " window=" + (AppCtx.activity?.window?.decorView != null))
             }
             val web = view(context)
@@ -92,8 +92,8 @@ object YamWeb {
                             web.evaluateJavascript("(function(){var t=document.title||'';var b=document.body?document.body.innerText.length:0;return t+'|'+b;})()") { raw ->
                                 val text = raw.orEmpty()
                                 val blocked = text.contains("Just a moment") || text.contains("Attention Required")
-                                if (com.zovyra.tv.BuildConfig.CI_DIAGNOSTICS) {
-                                    android.util.Log.i("ZovyraCI", "yamweb title=" + text.take(60) + " url=" + url.take(80))
+                                if (false) {
+                                    android.util.Log.i("FlowShibCI", "yamweb title=" + text.take(60) + " url=" + url.take(80))
                                 }
                                 if (!blocked && text.substringAfter('|').trim('"').toIntOrNull().let { (it ?: 0) > 0 }) {
                                     settled = true

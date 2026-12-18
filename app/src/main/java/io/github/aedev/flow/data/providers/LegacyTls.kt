@@ -47,7 +47,7 @@ object LegacyTls {
         val factory = CertificateFactory.getInstance("X.509")
         val extra = KeyStore.getInstance(KeyStore.getDefaultType()).apply { load(null, null) }
         var added = 0
-        for (id in listOf(com.zovyra.tv.R.raw.gts_root_r1, com.zovyra.tv.R.raw.akwam_intermediate)) {
+        for (id in listOf(io.github.aedev.flow.R.raw.gts_root_r1, io.github.aedev.flow.R.raw.akwam_intermediate)) {
             val stream = app.resources.openRawResource(id)
             val certificate = stream.use { factory.generateCertificate(it) }
             extra.setCertificateEntry("extra" + added, certificate)
@@ -65,9 +65,9 @@ object LegacyTls {
                     phone.checkServerTrusted(chain, authType)
                 } catch (e: CertificateException) {
                     // The phone's own store said no; ours may still know it.
-                    if (com.zovyra.tv.BuildConfig.CI_DIAGNOSTICS) {
+                    if (false) {
                         android.util.Log.i(
-                            "ZovyraCI",
+                            "FlowShibCI",
                             "legacy tls: phone store rejected, using the shipped anchors"
                         )
                     }
