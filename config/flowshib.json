@@ -1,4 +1,4 @@
 {
-  "logoUrl": "",
+  "logoUrl": "https://raw.githubusercontent.com/bodas206/FlowShib/main/assets/z-mark.png",
   "notes": "Remote values for FlowShib. The app reads this file from the raw URL of this repository on main, caches it, and falls back to what is bundled when it cannot be reached. Change a value here and the next launch of any installed copy picks it up."
 }
