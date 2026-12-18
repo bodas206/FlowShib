@@ -206,7 +206,7 @@ jobs:
             # button is the last thing in the top row.
             adb shell input tap 160 300
             sleep 2
-            adb shell input tap 288 28
+            adb shell input tap 288 610
             sleep 12
             adb exec-out screencap -p > screens/05-fullscreen.png
             # Back once leaves fullscreen, back again shrinks the film to the mini
@@ -216,6 +216,11 @@ jobs:
             adb shell input keyevent 4
             sleep 6
             adb exec-out screencap -p > screens/06-mini.png
+            # One more back lands on the home tab, which is where the mini
+            # player has to prove it follows him from page to page.
+            adb shell input keyevent 4
+            sleep 8
+            adb exec-out screencap -p > screens/07-home.png
             adb logcat -d > screens/logcat.txt || true
       - uses: actions/upload-artifact@v4
         if: always()

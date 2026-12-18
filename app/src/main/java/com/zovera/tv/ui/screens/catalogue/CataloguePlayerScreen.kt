@@ -309,35 +309,6 @@ private fun PlayerControls(
     val shown = if (scrubbing) scrubTo else position.toFloat()
 
     Box(Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color.Black.copy(alpha = 0.6f), Color.Transparent),
-                    ),
-                )
-                .padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Spacer(Modifier.weight(1f))
-            TextButton(onClick = onSpeed) {
-                Text(
-                    "${trimSpeed(speed)}×",
-                    color = Color.White,
-                    style = MaterialTheme.typography.labelLarge.copy(textDirection = TextDirection.Ltr),
-                )
-            }
-            IconButton(onClick = onFullscreen) {
-                Icon(
-                    if (fullscreen) Icons.Outlined.FullscreenExit else Icons.Outlined.Fullscreen,
-                    contentDescription = null,
-                    tint = Color.White,
-                )
-            }
-        }
-
         IconButton(
             onClick = { PlaybackHost.togglePlay() },
             modifier = Modifier
@@ -389,6 +360,20 @@ private fun PlayerControls(
                 color = Color.White,
                 style = MaterialTheme.typography.labelMedium.copy(textDirection = TextDirection.Ltr),
             )
+            TextButton(onClick = onSpeed) {
+                Text(
+                    "${trimSpeed(speed)}×",
+                    color = Color.White,
+                    style = MaterialTheme.typography.labelLarge.copy(textDirection = TextDirection.Ltr),
+                )
+            }
+            IconButton(onClick = onFullscreen) {
+                Icon(
+                    if (fullscreen) Icons.Outlined.FullscreenExit else Icons.Outlined.Fullscreen,
+                    contentDescription = null,
+                    tint = Color.White,
+                )
+            }
         }
     }
 }
