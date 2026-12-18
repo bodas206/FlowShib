@@ -2598,8 +2598,8 @@
         <item quantity="one">Pick %d more</item>
         <item quantity="other">Pick %d more</item>
     </plurals>
-    <string name="onboarding_welcome_title">Make Flow yours</string>
-    <string name="onboarding_welcome_subtitle">Videos and music around what you love. Setup takes a minute.</string>
+    <string name="onboarding_welcome_title">FlowShib</string>
+    <string name="onboarding_welcome_subtitle">أفلام ومسلسلات في مكان واحد.</string>
     <string name="onboarding_alerts_title">Never miss an upload</string>
     <string name="onboarding_alerts_subtitle">Get a heads up when your channels post.</string>
     <string name="onboarding_alerts_allow">Allow notifications</string>

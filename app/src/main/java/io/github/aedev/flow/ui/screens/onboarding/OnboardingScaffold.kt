@@ -131,9 +131,8 @@ internal fun OnboardingBottomBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (state.step == OnboardingStep.WELCOME) {
-            TextButton(onClick = onRestore, modifier = Modifier.heightIn(min = ButtonDefaults.MediumContainerHeight)) {
-                Text(stringResource(R.string.onboarding_restore_backup))
-            }
+            // One button and nothing beside it: no restore link, since there is
+            // nothing to restore yet, and a link to nothing is worse than none.
             FlowActionButton(
                 stringResource(R.string.onboarding_get_started),
                 onNext,
