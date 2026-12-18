@@ -20,15 +20,25 @@ fun FlowLogo(
     shapeColor: Color = MaterialTheme.colorScheme.primary,
     glyphColor: Color = MaterialTheme.colorScheme.onPrimary,
 ) {
-    // The owner's own mark, taken from the old app as it was drawn there. It is
-    // not redrawn, recoloured or re-proportioned: the shape and its gradient are
-    // the mark, so it is painted exactly as it ships.
+    // The owner's own mark, taken from the old app as it was drawn there, and
+    // not redrawn: the shape and its gradient are the mark. When the server
+    // names a different picture it is drawn instead; until it answers, and if
+    // it never does, this is the mark, which is the same one.
+    val remote = io.github.aedev.flow.data.remote.RemoteConfig.current.logoUrl
     Box(modifier.aspectRatio(LOGO_ASPECT)) {
-        Icon(
-            painter = painterResource(R.drawable.z_mark),
-            contentDescription = null,
-            tint = Color.Unspecified,
-            modifier = Modifier.fillMaxSize(),
-        )
+        if (remote.isNotBlank()) {
+            coil.compose.AsyncImage(
+                model = remote,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            Icon(
+                painter = painterResource(R.drawable.z_mark),
+                contentDescription = null,
+                tint = Color.Unspecified,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
     }
 }

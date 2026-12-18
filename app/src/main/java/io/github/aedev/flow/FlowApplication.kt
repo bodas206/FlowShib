@@ -167,6 +167,13 @@ class FlowApplication :
         // AnchoredDraggableUninitializedException with this on; off, M3 places it a frame later (#2065).
         ComposeMaterial3Flags.isAnchoredDraggableComponentsStrictOffsetCheckEnabled = false
         appContext = applicationContext
+        // The values the app takes from the server: the last answer is read from
+        // the device at once, and a fresh one is asked for in the background.
+        // Nothing on the first screen waits for either.
+        io.github.aedev.flow.data.remote.RemoteConfig.prime(this)
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            io.github.aedev.flow.data.remote.RemoteConfig.refresh(this@FlowApplication)
+        }
         linkedForeground.install()
         breakReminderTimer.install()
         dailyLimitGuard.install()
