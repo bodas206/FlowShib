@@ -85,6 +85,10 @@ object PlaybackHost {
         // the film every time he came back to the page.
         if (playing != null && playing.positionKey == now.positionKey) {
             expanded = true
+            // The surface was handed to the mini player and back; a seek to
+            // where it already is makes the picture draw again immediately
+            // instead of waiting for the next frame.
+            engine.seekTo(engine.currentPosition)
             Log.w("Zovera", "play: same film, carrying on at ${engine.currentPosition}")
             return
         }
