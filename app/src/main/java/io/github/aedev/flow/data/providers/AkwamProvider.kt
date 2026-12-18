@@ -38,6 +38,34 @@ class AkwamProvider : Provider {
         }.distinctBy { it.url }
     }
 
+    override suspend fun latest(): List<TitleRow> {
+        // Its two index pages carry the same cards as its search results, so the
+        // same parser reads them: newest films, then newest series.
+        return listOf("$base/movies", "$base/series").flatMap { url ->
+            runCatching {
+                val html = Http.get(url, referer = "$base/")
+                rowsOf(Jsoup.parse(html, url))
+            }.getOrDefault(emptyList())
+        }.distinctBy { it.url }
+    }
+
+    private fun rowsOf(doc: Document): List<TitleRow> =
+        doc.select("h3.entry-title a[href]").mapNotNull { anchor ->
+            val href = anchor.absUrl("href").ifBlank { anchor.attr("href") }
+            val title = anchor.text().trim()
+            if (href.isBlank() || title.isBlank()) return@mapNotNull null
+            val card = anchor.parents().firstOrNull { it.selectFirst("img[data-src]") != null }
+            val img = card?.selectFirst("img[data-src]") ?: card?.selectFirst("img")
+            TitleRow(
+                title = title,
+                url = href,
+                source = id,
+                kind = kindOf(href),
+                year = yearOf(card) ?: Titles.yearOf(title),
+                poster = img?.attr("data-src").orEmpty().ifBlank { img?.attr("src").orEmpty() }
+            )
+        }.distinctBy { it.url }
+
     override suspend fun detail(row: TitleRow): Work {
         val html = Http.get(row.url, referer = "$base/")
         val doc = Jsoup.parse(html, row.url)

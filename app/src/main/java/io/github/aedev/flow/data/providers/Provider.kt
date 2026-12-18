@@ -30,6 +30,13 @@ interface Provider {
      * source's gap is another source's episode.
      */
     suspend fun episodes(work: Work): List<EpisodeRef> = emptyList()
+
+    /**
+     * What this source has newest, for a home screen that has no query to run.
+     * Empty when the source offers no such page: a source that cannot say what
+     * is new simply does not contribute a row, which is better than a fake one.
+     */
+    suspend fun latest(): List<TitleRow> = emptyList()
 }
 
 /**

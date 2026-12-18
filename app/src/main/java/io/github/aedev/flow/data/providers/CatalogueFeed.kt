@@ -1,0 +1,63 @@
+/*
+ * Copyright (C) 2025-2026 Flow | A-EDev
+ *
+ * This file is part of Flow (https://github.com/A-EDev/Flow).
+ */
+
+package io.github.aedev.flow.data.providers
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
+
+/**
+ * What the app shows when it opens: the newest of everything our sources have.
+ *
+ * The sources are asked at the same time, so one that is slow or down costs its
+ * own row and nothing else. Rows for the same title from two sources become one
+ * work, with the copies kept behind it, so the screen never shows the same film
+ * twice because two sources both have it.
+ */
+object CatalogueFeed {
+
+    private val providers: List<Provider> = listOf(AkwamProvider(), MySeedProvider(), YamProvider())
+
+    /** Cached for the life of the process: a home screen does not re-crawl on every visit. */
+    @Volatile private var cached: List<Work>? = null
+
+    suspend fun latest(force: Boolean = false): List<Work> {
+        cached?.let { if (!force) return it }
+        val rows = withContext(Dispatchers.IO) {
+            coroutineScope {
+                providers.map { provider ->
+                    async { runCatching { provider.latest() }.getOrDefault(emptyList()) }
+                }.awaitAll().flatten()
+            }
+        }
+        val works = merge(rows)
+        if (works.isNotEmpty()) cached = works
+        return works
+    }
+
+    /**
+     * One work per title. The first row's name, year and poster win; the rest are
+     * kept as [Work.rows] so the player can walk every source for it later.
+     */
+    fun merge(rows: List<TitleRow>): List<Work> =
+        rows.groupBy { Titles.key(it.title).first }
+            .map { (_, group) ->
+                val first = group.first()
+                Work(
+                    id = first.url,
+                    title = Titles.display(first.title),
+                    year = first.year.ifBlank { group.firstNotNullOfOrNull { it.year }.orEmpty() },
+                    kind = first.kind,
+                    poster = first.poster.ifBlank { group.firstNotNullOfOrNull { it.poster }.orEmpty() },
+                    pageUrl = first.url,
+                    rows = group,
+                )
+            }
+            .filter { it.title.isNotBlank() }
+}
