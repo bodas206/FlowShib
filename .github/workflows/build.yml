@@ -198,6 +198,10 @@ jobs:
             adb shell input tap 182 206
             sleep 25
             adb exec-out screencap -p > screens/04-player.png
+            # The fullscreen button sits at the top end of the player.
+            adb shell input tap 300 28
+            sleep 8
+            adb exec-out screencap -p > screens/05-fullscreen.png
             adb logcat -d > screens/logcat.txt || true
       - uses: actions/upload-artifact@v4
         if: always()
