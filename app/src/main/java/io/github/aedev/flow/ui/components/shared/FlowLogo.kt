@@ -20,17 +20,14 @@ fun FlowLogo(
     shapeColor: Color = MaterialTheme.colorScheme.primary,
     glyphColor: Color = MaterialTheme.colorScheme.onPrimary,
 ) {
+    // The owner's own mark, taken from the old app as it was drawn there. It is
+    // not redrawn, recoloured or re-proportioned: the shape and its gradient are
+    // the mark, so it is painted exactly as it ships.
     Box(modifier.aspectRatio(LOGO_ASPECT)) {
         Icon(
-            painter = painterResource(R.drawable.ic_flow_badge_shape),
+            painter = painterResource(R.drawable.z_mark),
             contentDescription = null,
-            tint = shapeColor,
-            modifier = Modifier.fillMaxSize(),
-        )
-        Icon(
-            painter = painterResource(R.drawable.ic_flow_badge_glyph),
-            contentDescription = null,
-            tint = glyphColor,
+            tint = Color.Unspecified,
             modifier = Modifier.fillMaxSize(),
         )
     }
