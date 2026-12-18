@@ -86,7 +86,11 @@ object WorkIndex {
                 rows = listOf(row)
             )
         }
-        return Result(works, rows.size, collapsed, multiSource)
+        // Two titles can fold to the same key (an English and an Arabic name for
+        // one thing, say). One work per key, or the grid gets two items with one
+        // identity and Compose throws the screen away.
+        val unique = works.distinctBy { it.id }
+        return Result(unique, rows.size, collapsed, multiSource)
     }
 
     /** The shortest of the names, with the release noise already gone. */

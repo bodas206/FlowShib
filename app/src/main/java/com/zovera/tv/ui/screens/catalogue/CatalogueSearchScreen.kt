@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -106,7 +107,11 @@ fun CatalogueSearchScreen(
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                     modifier = Modifier.fillMaxSize(),
                 ) {
-                    items(current.works, key = { it.id }) { work -> SearchCard(work, onOpen) }
+                    // The index is part of the key so a source that hands back
+                    // two rows for one title can never collide.
+                    itemsIndexed(current.works, key = { index, work -> "$index:${work.id}" }) { _, work ->
+                        SearchCard(work, onOpen)
+                    }
                 }
             }
         }
