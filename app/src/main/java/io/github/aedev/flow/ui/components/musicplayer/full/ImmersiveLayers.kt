@@ -1,0 +1,35 @@
+package io.github.aedev.flow.ui.components.musicplayer.full
+
+import io.github.aedev.flow.data.local.ImmersiveArtworkLook
+import io.github.aedev.flow.ui.components.musicplayer.common.ImmersiveArt
+
+/**
+ * Which of Immersive Artwork's layers draw: its blurred copy, the shade, the fade mask, whether Fill covers the
+ * screen, and whether the blurred copy is a [reflection] under the whole cover instead.
+ */
+internal data class ImmersiveLayers(
+    val blur: Boolean,
+    val shade: Boolean,
+    val fade: Boolean,
+    val fillScreen: Boolean,
+    val reflection: Boolean = false,
+)
+
+/**
+ * Full artwork drops the blur, the shade and the fade. With Fill the art then covers a portrait screen; a
+ * landscape window keeps it in its start-side box, which would otherwise crop a square cover to a strip.
+ */
+internal fun immersiveLayers(
+    art: ImmersiveArt,
+    atStart: Boolean,
+): ImmersiveLayers {
+    // A landscape window has no room below the cover, so Reflection shows as Whole cover there.
+    val reflection = !art.full && !atStart && art.look == ImmersiveArtworkLook.REFLECTION
+    return ImmersiveLayers(
+        blur = !art.full && !reflection,
+        shade = !art.full,
+        fade = !art.full && !reflection,
+        fillScreen = art.full && art.look == ImmersiveArtworkLook.FILL && !atStart,
+        reflection = reflection,
+    )
+}

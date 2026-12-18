@@ -1,0 +1,86 @@
+name: build
+
+# One job, only when the app or its build files change. The Android 5 and 6
+# proof runs are expensive and are asked for by hand.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'gradle/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle.properties'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+    inputs:
+      legacy:
+        description: 'Also build and run on Android 5 and 6'
+        type: boolean
+        default: false
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
+      - name: Build
+        run: ./gradlew :app:assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flowshib-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: warn
+
+  legacy:
+    if: github.event_name == 'workflow_dispatch' && inputs.legacy == true
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [21, 23]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build
+        run: ./gradlew :app:assembleDebug --no-daemon
+      - name: Run it on Android ${{ matrix.api }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86
+          target: default
+          disable-animations: true
+          emulator-boot-timeout: 900
+          script: |
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell am start -n io.github.aedev.flow/.MainActivity
+            sleep 30
+            adb exec-out screencap -p > screens-android-${{ matrix.api }}.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flowshib-android-${{ matrix.api }}
+          path: screens-android-*.png
+          if-no-files-found: warn
