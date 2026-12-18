@@ -9,6 +9,7 @@ package com.zovera.tv.ui.screens.catalogue
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.media3.common.MediaItem
@@ -100,6 +101,18 @@ object PlaybackHost {
         engine.playbackParameters = PlaybackParameters(speed)
         current = now
         expanded = true
+    }
+
+    /**
+     * Bumped when the mini player is tapped: the shell listens and opens the
+     * title page of whatever is playing, which is where the film is drawn.
+     */
+    var openRequest by mutableIntStateOf(0)
+        private set
+
+    fun requestOpen() {
+        expanded = true
+        openRequest += 1
     }
 
     /** Shrinks to the mini player without stopping the sound. */

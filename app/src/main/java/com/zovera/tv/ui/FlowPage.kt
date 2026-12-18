@@ -39,7 +39,7 @@ internal fun NavGraphBuilder.page(
                 modifier = Modifier
                     .align(androidx.compose.ui.Alignment.BottomCenter)
                     .padding(bottom = insets.navigationBottom),
-                onExpand = { com.zovera.tv.ui.screens.catalogue.PlaybackHost.expand() },
+                onExpand = { com.zovera.tv.ui.screens.catalogue.PlaybackHost.requestOpen() },
                 onClose = { com.zovera.tv.ui.screens.catalogue.PlaybackHost.close() },
             )
         }

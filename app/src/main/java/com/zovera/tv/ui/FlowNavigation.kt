@@ -97,18 +97,9 @@ fun NavGraphBuilder.flowAppGraph(
         com.zovera.tv.ui.screens.catalogue.CatalogueTitleScreen(
             pageUrl = url,
             onBack = { navController.popBackStack() },
-            onPlay = { work -> navController.navigate("play/${java.net.URLEncoder.encode(work.pageUrl, "UTF-8")}") },
-        )
-    }
-
-    page("play/{workId}") { entry ->
-        val raw = entry.arguments?.getString("workId").orEmpty()
-        val url = runCatching { java.net.URLDecoder.decode(raw, "UTF-8") }.getOrDefault(raw)
-        com.zovera.tv.ui.screens.catalogue.CataloguePlayerScreen(
-            pageUrl = url,
-            // Back leaves the film playing and takes him back to the page he
-            // came from, which is where the mini player picks it up.
-            onMinimise = { navController.popBackStack() },
+            // The film is at the top of this page, so a card from the similar
+            // row is the same page for another title, not a second player.
+            onOpen = { work -> navController.navigate("work/${java.net.URLEncoder.encode(work.pageUrl, "UTF-8")}") },
         )
     }
 

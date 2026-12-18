@@ -6,46 +6,38 @@
 
 package com.zovera.tv.ui.screens.catalogue
 
-import android.app.Activity
-import android.content.pm.ActivityInfo
-import android.util.Log
 import android.view.ViewGroup
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Fullscreen
 import androidx.compose.material.icons.outlined.FullscreenExit
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.style.TextDirection
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -53,139 +45,60 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.zovera.tv.data.providers.Catalog
-import com.zovera.tv.data.providers.CatalogueFeed
 import com.zovera.tv.data.providers.EpisodeRef
 import com.zovera.tv.data.providers.Unwrap
 import com.zovera.tv.data.providers.Work
 import kotlinx.coroutines.delay
 
 /**
- * The player: the film fills the screen, its episodes sit under it, and leaving
- * the screen does not stop it.
+ * The film itself: a surface that starts playing as soon as the page it sits on
+ * opens, with the touches, the controls and the words that say what a touch did.
  *
- * Fullscreen is a real toggle: the system bars go, the screen turns to landscape
- * and comes back the way it was. Back does not kill the film either, it shrinks
- * it to the mini player, which is the behaviour he asked for. The controls come
- * out on a tap and put themselves away again, and the touches on the film are
- * the ones YouTube taught him: a double tap on a side jumps ten seconds, a
- * sideways drag scrubs, and a vertical drag on either half moves the brightness
- * or the sound.
+ * It is only a view onto [PlaybackHost], the one player in the app, so the same
+ * film carries on when this pane leaves the screen and shrinks into the mini
+ * player, and comes back where it was.
  */
 @OptIn(UnstableApi::class)
 @Composable
-fun CataloguePlayerScreen(
-    pageUrl: String,
+fun FilmPlayerPane(
+    work: Work,
+    episode: EpisodeRef?,
+    fullscreen: Boolean,
+    onToggleFullscreen: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    onMinimise: () -> Unit = {},
 ) {
     val context = LocalContext.current
-    val activity = context as? Activity
-    var fullscreen by remember { mutableStateOf(false) }
-    var episodeRefs by remember(pageUrl) { mutableStateOf<List<EpisodeRef>>(emptyList()) }
-    var episodeKey by remember(pageUrl) { mutableIntStateOf(0) }
     var controlsVisible by remember { mutableStateOf(true) }
     var hud by remember { mutableStateOf<String?>(null) }
 
-    val resolved by produceState<PlayState>(PlayState.Loading, pageUrl, episodeKey) {
+    val resolved by produceState<FilmState>(FilmState.Loading, work.id, episode?.url) {
         value = runCatching {
-            val feed = CatalogueFeed.latest()
-            feed.firstOrNull { it.pageUrl == pageUrl || it.id == pageUrl }
-                ?: Catalog.open(sourceOf(pageUrl), pageUrl)
-        }.onFailure { Log.w(TAG, "play: no work for $pageUrl", it) }
-            .getOrNull()?.let { work ->
-            if (work.kind == Work.Kind.SERIES && episodeRefs.isEmpty()) {
-                episodeRefs = runCatching { Catalog.episodes(work) }.getOrDefault(emptyList())
-            }
-            val chosen = episodeRefs.getOrNull(episodeKey)
-            val streams = runCatching {
-                if (chosen == null) Catalog.streams(work)
-                else Catalog.streamsFor(work, listOf(chosen))
-            }.onFailure { Log.w(TAG, "play: ${work.title} streams threw", it) }
-                .getOrElse { Catalog.Streams() }
-            Log.w(
-                TAG,
-                "play: ${work.title} rows=" + work.rows.map { it.source + " " + it.url } +
-                    " candidates=" + streams.candidates.map { it.quality + " " + it.url } +
-                    " errors=" + streams.errors,
-            )
+            val streams = if (episode == null) Catalog.streams(work) else Catalog.streamsFor(work, listOf(episode))
             val playable = streams.candidates.filter { it.unwrap is Unwrap.None }
-            if (playable.isEmpty()) PlayState.Failed
-            else {
-                val key = if (work.kind == Work.Kind.SERIES) "$pageUrl#$episodeKey" else pageUrl
-                PlayState.Ready(work.title, pageUrl, playable, key)
-            }
-        } ?: PlayState.Failed
+            if (playable.isEmpty()) FilmState.Failed else FilmState.Ready(playable)
+        }.getOrDefault(FilmState.Failed)
     }
 
-    // Hand the chosen stream to the one player in the app.
-    DisposableEffect(resolved) {
-        val ready = resolved as? PlayState.Ready
+    DisposableEffect(resolved, work.id, episode?.url) {
+        val ready = resolved as? FilmState.Ready
         if (ready != null) {
+            val key = if (episode == null) work.pageUrl else "${work.pageUrl}#${episode.url}"
             PlaybackHost.play(
                 context,
-                PlaybackHost.NowPlaying(ready.title, ready.pageUrl, ready.candidates.first(), ready.positionKey),
+                PlaybackHost.NowPlaying(work.title, work.pageUrl, ready.candidates.first(), key),
             )
         }
         onDispose { }
     }
 
-    // Leaving the screen keeps the film going, but writes down where it stands.
-    DisposableEffect(Unit) {
-        onDispose { PlaybackHost.rememberPosition() }
-    }
-
-    // Fullscreen: bars away, landscape, and both undone on the way out.
-    DisposableEffect(fullscreen) {
-        val window = activity?.window
-        if (window != null) {
-            val controller = WindowCompat.getInsetsController(window, window.decorView)
-            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            PlaybackHost.immersive = fullscreen
-            if (fullscreen) {
-                controller.hide(WindowInsetsCompat.Type.systemBars())
-                activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-            } else {
-                controller.show(WindowInsetsCompat.Type.systemBars())
-                activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-            }
-        }
-        onDispose {
-            PlaybackHost.immersive = false
-            if (window != null) {
-                WindowCompat.getInsetsController(window, window.decorView)
-                    .show(WindowInsetsCompat.Type.systemBars())
-                activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-            }
-        }
-    }
-
-    BackHandler {
-        Log.w(TAG, "player: back, fullscreen=$fullscreen")
-        if (fullscreen) {
-            fullscreen = false
-        } else {
-            // The film shrinks into the mini player before the page comes back,
-            // or the mini player would hide itself for being "expanded".
-            PlaybackHost.minimise()
-            onMinimise()
-        }
-    }
-
-    // The controls put themselves away, the way they do on YouTube.
+    // The controls put themselves away while the film runs.
     LaunchedEffect(controlsVisible, hud) {
         if (controlsVisible && hud == null) {
             delay(3500)
@@ -201,16 +114,18 @@ fun CataloguePlayerScreen(
         }
     }
 
-    Box(modifier.fillMaxSize().background(Color.Black)) {
-        when (val current = resolved) {
-            PlayState.Loading -> CircularProgressIndicator(color = Color.White, modifier = Modifier.align(Alignment.Center))
-            PlayState.Failed -> Text(
-                "مش شغال",
-                color = Color.White,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.align(Alignment.Center).padding(16.dp),
-            )
-            is PlayState.Ready -> {
+    Box(modifier.background(Color.Black)) {
+        when (val state = resolved) {
+            FilmState.Loading ->
+                CircularProgressIndicator(color = Color.White, modifier = Modifier.align(Alignment.Center).size(36.dp))
+            FilmState.Failed ->
+                Text(
+                    "مش شغال",
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.align(Alignment.Center).padding(16.dp),
+                )
+            is FilmState.Ready -> {
                 val engine = remember { PlaybackHost.engine(context) }
                 AndroidView(
                     factory = { ctx ->
@@ -253,38 +168,18 @@ fun CataloguePlayerScreen(
                             PlaybackHost.chooseSpeed(next)
                             hud = "${trimSpeed(next)}×"
                         },
-                        onFullscreen = {
-                            fullscreen = !fullscreen
-                            Log.w(TAG, "player: fullscreen=$fullscreen")
-                        },
+                        onFullscreen = { onToggleFullscreen(!fullscreen) },
                     )
-                }
-                if (!fullscreen && episodeRefs.isNotEmpty()) {
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(bottom = if (controlsVisible) 72.dp else 0.dp)
-                            .background(Color.Black.copy(alpha = 0.7f)),
-                    ) {
-                        itemsIndexed(episodeRefs) { index, ref ->
-                            FilterChip(
-                                selected = index == episodeKey,
-                                onClick = { episodeKey = index },
-                                label = {
-                                    Text(
-                                        if (ref.number > 0) "الحلقة ${ref.number}" else "الحلقة ${index + 1}",
-                                        style = MaterialTheme.typography.labelMedium,
-                                    )
-                                },
-                            )
-                        }
-                    }
                 }
             }
         }
     }
+}
+
+private sealed interface FilmState {
+    data object Loading : FilmState
+    data object Failed : FilmState
+    data class Ready(val candidates: List<com.zovera.tv.data.providers.StreamCandidate>) : FilmState
 }
 
 /**
@@ -392,19 +287,8 @@ private const val TAG = "Zovera"
 
 private val SPEEDS = listOf(1f, 1.25f, 1.5f, 2f, 0.75f)
 
-private fun nextSpeed(current: Float): Float =
+internal fun nextSpeed(current: Float): Float =
     SPEEDS.getOrElse(SPEEDS.indexOfFirst { kotlin.math.abs(it - current) < 0.01f } + 1) { SPEEDS.first() }
 
-private fun trimSpeed(value: Float): String =
+internal fun trimSpeed(value: Float): String =
     if (value == value.toInt().toFloat()) value.toInt().toString() else value.toString()
-
-private sealed interface PlayState {
-    data object Loading : PlayState
-    data object Failed : PlayState
-    data class Ready(
-        val title: String,
-        val pageUrl: String,
-        val candidates: List<com.zovera.tv.data.providers.StreamCandidate>,
-        val positionKey: String,
-    ) : PlayState
-}

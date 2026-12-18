@@ -490,6 +490,17 @@ fun FlowApp(
                                     LocalStatusBarHero provides statusBarHero,
                                     LocalNetworkOnline provides networkOnline,
                                 ) {
+                                    // Tapping the mini player opens the title
+                                    // page of whatever is playing: that page is
+                                    // where the film is drawn full size.
+                                    val openRequest = com.zovera.tv.ui.screens.catalogue.PlaybackHost.openRequest
+                                    val playingUrl = com.zovera.tv.ui.screens.catalogue.PlaybackHost.current?.pageUrl
+                                    LaunchedEffect(openRequest) {
+                                        if (openRequest > 0 && !playingUrl.isNullOrBlank()) {
+                                            val route = "work/" + java.net.URLEncoder.encode(playingUrl, "UTF-8")
+                                            if (currentRoute.value != route) navController.navigate(route)
+                                        }
+                                    }
                                     if (needsOnboarding == false) SubscriptionBellAlerts(snackbarHostState)
                                     LinkedSyncAlerts(snackbarHostState)
                                     SwitchRefusals(profileSwitchViewModel)
