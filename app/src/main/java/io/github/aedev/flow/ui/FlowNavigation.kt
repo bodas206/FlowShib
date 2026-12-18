@@ -101,6 +101,15 @@ fun NavGraphBuilder.flowAppGraph(
     }
 
     page("home") {
+        // Home is our catalogue now. Flow's feed, with its channels, chips and
+        // impression engine, is not what this app shows, so the screen is ours
+        // and Flow's feed is left where it is, unused, rather than adapted.
+        io.github.aedev.flow.ui.screens.catalogue.CatalogueHomeScreen(
+            onOpen = { work -> navController.navigate("work/${java.net.URLEncoder.encode(work.id, "UTF-8")}") },
+        )
+    }
+
+    page("legacy-home") {
         HomeScreen(
             onVideoClick = { video ->
                 navController.openVideoOrShorts(video, disableShortsPlayer) {

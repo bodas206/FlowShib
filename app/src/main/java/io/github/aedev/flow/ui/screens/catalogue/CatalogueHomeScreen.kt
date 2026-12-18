@@ -1,0 +1,151 @@
+/*
+ * Copyright (C) 2025-2026 Flow | A-EDev
+ *
+ * This file is part of Flow (https://github.com/A-EDev/Flow).
+ */
+
+package io.github.aedev.flow.ui.screens.catalogue
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import io.github.aedev.flow.data.providers.CatalogueFeed
+import io.github.aedev.flow.data.providers.ChipSpec
+import io.github.aedev.flow.data.providers.Work
+import io.github.aedev.flow.data.providers.chipsFor
+import io.github.aedev.flow.data.providers.filterBy
+
+/**
+ * Home: what our sources have, and nothing else.
+ *
+ * A card is a poster, a title and a year. There is no channel line and no view
+ * count because this app has no channels and does not count views, and a made-up
+ * number under a title would be a lie the user cannot check.
+ */
+@Composable
+fun CatalogueHomeScreen(
+    modifier: Modifier = Modifier,
+    onOpen: (Work) -> Unit,
+) {
+    val state by produceState<CatalogueUi>(CatalogueUi.Loading) {
+        value = runCatching { CatalogueFeed.latest() }
+            .fold(
+                onSuccess = { works -> if (works.isEmpty()) CatalogueUi.Empty else CatalogueUi.Ready(works) },
+                onFailure = { CatalogueUi.Empty },
+            )
+    }
+
+    Scaffold(modifier = modifier.fillMaxSize()) { padding ->
+        when (val current = state) {
+            CatalogueUi.Loading -> Box(Modifier.fillMaxSize().padding(padding), Alignment.Center) {
+                CircularProgressIndicator()
+            }
+            CatalogueUi.Empty -> Box(Modifier.fillMaxSize().padding(padding), Alignment.Center) {
+                Text("مفيش حاجة موجودة دلوقتي", style = MaterialTheme.typography.titleMedium)
+            }
+            is CatalogueUi.Ready -> CatalogueBody(current.works, padding, onOpen)
+        }
+    }
+}
+
+private sealed interface CatalogueUi {
+    data object Loading : CatalogueUi
+    data object Empty : CatalogueUi
+    data class Ready(val works: List<Work>) : CatalogueUi
+}
+
+@Composable
+private fun CatalogueBody(
+    works: List<Work>,
+    padding: PaddingValues,
+    onOpen: (Work) -> Unit,
+) {
+    val chips = remember(works) { chipsFor(works) }
+    var selected by remember(works) { mutableStateOf(chips.first()) }
+    val shown = remember(works, selected) { works.filterBy(selected) }
+
+    Column(Modifier.fillMaxSize().padding(padding)) {
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(chips) { chip: ChipSpec ->
+                FilterChip(
+                    selected = chip == selected,
+                    onClick = { selected = chip },
+                    label = { Text(chip.label) },
+                )
+            }
+        }
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(3),
+            contentPadding = PaddingValues(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            items(shown, key = { it.id }) { work -> CatalogueCard(work, onOpen) }
+        }
+    }
+}
+
+@Composable
+private fun CatalogueCard(work: Work, onOpen: (Work) -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
+        AsyncImage(
+            model = work.poster,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(2f / 3f)
+                .clip(RoundedCornerShape(10.dp))
+                .clickable { onOpen(work) },
+        )
+        Text(
+            text = work.title,
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+        if (work.year.isNotBlank()) {
+            Text(
+                text = work.year,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
