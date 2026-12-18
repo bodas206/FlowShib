@@ -162,7 +162,7 @@ fun CataloguePlayerScreen(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
         ) {
-            androidx.compose.foundation.lazy.itemsIndexed(episodeRefs) { index, ref ->
+            itemsIndexed(episodeRefs) { index, ref ->
                 androidx.compose.material3.FilterChip(
                     selected = index == episodeKey,
                     onClick = { episodeKey = index },
