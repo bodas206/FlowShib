@@ -122,13 +122,17 @@ jobs:
       # install permission and the real installer. Foss builds leave updating to a store.
       - name: Build the release
         run: ./gradlew :app:assembleGithubRelease --no-daemon -x lint -Pzovera.versionCode=$GITHUB_RUN_NUMBER -Pzovera.versionName=1.0.$GITHUB_RUN_NUMBER
-      - name: Sign it with a key this repository owns
+      # The same key every time, kept in the repository's secrets. A fresh key per
+      # run would make every release uninstallable over the one before it, which is
+      # the opposite of what an update is.
+      - name: Sign it with the key this repository keeps
+        env:
+          ZOVERA_KEYSTORE_B64: ${{ secrets.ZOVERA_KEYSTORE_B64 }}
         run: |
           set -e
           BT=$ANDROID_HOME/build-tools/35.0.0
-          keytool -genkeypair -keystore zovera.jks -alias zovera -keyalg RSA -keysize 2048 \
-            -validity 10000 -storepass zovera-release -keypass zovera-release \
-            -dname "CN=Zovera, O=Zovera, C=EG" >/dev/null 2>&1
+          if [ -z "$ZOVERA_KEYSTORE_B64" ]; then echo "no signing key in the repository secrets"; exit 1; fi
+          echo "$ZOVERA_KEYSTORE_B64" | base64 -d > zovera.jks
           for ABI in arm64-v8a x86_64; do
             APK=$(ls app/build/outputs/apk/github/release/*"$ABI"*.apk 2>/dev/null | head -1)
             if [ -z "$APK" ]; then echo "no $ABI build"; exit 1; fi
