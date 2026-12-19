@@ -199,8 +199,15 @@ jobs:
           sleep 35
           adb exec-out screencap -p > screens/01-welcome.png
           adb shell input tap 160 592
-          sleep 45
-          adb exec-out screencap -p > screens/02-update-offer.png
+          sleep 40
+          adb exec-out screencap -p > screens/02-after-welcome.png
+          # The check runs on the launch after onboarding, so the app is closed and
+          # opened again the way a viewer would open it the next morning.
+          adb shell am force-stop com.zovera.tv
+          sleep 3
+          adb shell monkey -p com.zovera.tv -c android.intent.category.LAUNCHER 1
+          sleep 50
+          adb exec-out screencap -p > screens/03-update-offer.png
           adb logcat -d > screens/logcat.txt || true
           PROOF
           cat proof.sh
