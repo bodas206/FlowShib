@@ -51,7 +51,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import com.zovera.tv.data.providers.AppCtx
 import com.zovera.tv.data.providers.CatalogueFeed
+import com.zovera.tv.data.providers.HomeCache
 import com.zovera.tv.data.providers.ChipSpec
 import com.zovera.tv.data.providers.Work
 import com.zovera.tv.data.providers.chipsFor
@@ -72,11 +76,26 @@ fun CatalogueHomeScreen(
     onSettings: () -> Unit = {},
 ) {
     val state by produceState<CatalogueUi>(CatalogueUi.Loading) {
-        value = runCatching { CatalogueFeed.latest() }
-            .fold(
-                onSuccess = { works -> if (works.isEmpty()) CatalogueUi.Empty else CatalogueUi.Ready(works) },
-                onFailure = { CatalogueUi.Empty },
-            )
+        // What was kept last time is on screen at once, so opening the app never
+        // shows a spinner over a list the phone already has.
+        val kept = withContext(Dispatchers.IO) {
+            AppCtx.context?.let { context ->
+                runCatching { HomeCache.read(context) }.getOrDefault(emptyList())
+            }.orEmpty()
+        }
+        if (kept.isNotEmpty()) value = CatalogueUi.Ready(kept)
+
+        val fresh = runCatching { CatalogueFeed.latest() }.getOrDefault(emptyList())
+        value = when {
+            fresh.isNotEmpty() -> CatalogueUi.Ready(fresh)
+            // The sources gave nothing: his list stays, rather than the screen
+            // emptying because a site had a bad day.
+            kept.isNotEmpty() -> {
+                android.util.Log.w("Zovera", "feed: nothing new, showing the ${kept.size} works kept")
+                CatalogueUi.Ready(kept)
+            }
+            else -> CatalogueUi.Empty
+        }
     }
 
     Scaffold(

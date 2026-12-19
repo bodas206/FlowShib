@@ -167,6 +167,9 @@ class FlowApplication :
         // AnchoredDraggableUninitializedException with this on; off, M3 places it a frame later (#2065).
         ComposeMaterial3Flags.isAnchoredDraggableComponentsStrictOffsetCheckEnabled = false
         appContext = applicationContext
+        // The providers reach for this one to read a page: without it every
+        // request they make is handed a null context and answers nothing.
+        com.zovera.tv.data.providers.AppCtx.context = applicationContext
         // The values the app takes from the server: the last answer is read from
         // the device at once, and a fresh one is asked for in the background.
         // Nothing on the first screen waits for either.

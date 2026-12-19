@@ -47,7 +47,15 @@ object CatalogueFeed {
             }
         }
         val works = merge(rows)
-        if (works.isNotEmpty()) cached = works
+        if (works.isNotEmpty()) {
+            cached = works
+            // Kept on the phone as well: the next cold start shows these while
+            // the sources are still being asked, and shows them for good if the
+            // sources answer nothing at all.
+            AppCtx.context?.let { context ->
+                withContext(Dispatchers.IO) { HomeCache.write(context, works) }
+            }
+        }
         return works
     }
 
