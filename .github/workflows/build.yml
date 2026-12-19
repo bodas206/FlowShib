@@ -179,8 +179,31 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Make room for the emulator
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk /usr/local/share/boost /opt/hostedtoolcache/CodeQL 2>/dev/null || true
+      # One file, run in one shell: the emulator step gives every line its own, so a
+      # variable set on one line does not exist on the next.
+      - name: Write the proof script
+        run: |
+          cat > proof.sh <<'PROOF'
+          set -x
+          mkdir -p screens
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 6 --json tagName --jq '.[].tagName' > tags.txt
+          cat tags.txt
+          PREV=$(sed -n '2p' tags.txt)
+          NEWEST=$(sed -n '1p' tags.txt)
+          echo "installed=$PREV newest=$NEWEST"
+          gh release download "$PREV" --repo "$GITHUB_REPOSITORY" --pattern 'zovera-x86_64.apk' --output old.apk
+          adb install -r old.apk
+          adb shell monkey -p com.zovera.tv -c android.intent.category.LAUNCHER 1
+          sleep 40
+          adb exec-out screencap -p > screens/01-update-offer.png
+          adb logcat -d > screens/logcat.txt || true
+          PROOF
+          cat proof.sh
       - name: Install the older release and watch it offer the newer one
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         with:
           api-level: 34
           arch: x86_64
@@ -188,21 +211,7 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: |
-            set -x
-            mkdir -p screens
-            export GH_TOKEN="${{ secrets.GITHUB_TOKEN }}"
-            gh release list --repo "$GITHUB_REPOSITORY" --limit 6 --json tagName --jq '.[].tagName' > tags.txt
-            cat tags.txt
-            PREV=$(sed -n '2p' tags.txt)
-            NEWEST=$(sed -n '1p' tags.txt)
-            echo "installed=$PREV newest=$NEWEST"
-            gh release download "$PREV" --repo "$GITHUB_REPOSITORY" --pattern 'zovera-x86_64.apk' --output old.apk
-            adb install -r old.apk
-            adb shell monkey -p com.zovera.tv -c android.intent.category.LAUNCHER 1
-            sleep 35
-            adb exec-out screencap -p > screens/01-update-offer.png
-            adb logcat -d > screens/logcat.txt || true
+          script: bash proof.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
