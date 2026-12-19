@@ -35,6 +35,24 @@ class YamProvider : Provider {
         return cards(doc)
     }
 
+    /**
+     * What this source has newest. Its own front page is that list, and it
+     * carries the same cards its search results do, so the same parser reads
+     * it. The older-archive pages are asked as well: one page is a screenful,
+     * and home wants a grid.
+     */
+    override suspend fun latest(): List<TitleRow> {
+        val pages = listOf("$base/", "$base/index.php?menu=latest", "$base/latest-videos.html")
+        val out = LinkedHashMap<String, TitleRow>()
+        for (url in pages) {
+            val doc = page(url) ?: continue
+            for (row in cards(doc)) out.putIfAbsent(row.url, row)
+            android.util.Log.w("Zovera", "feed: ${id} page ${url.take(60)} rows=${out.size}")
+            if (out.size >= 60) break
+        }
+        return out.values.toList()
+    }
+
     override suspend fun detail(row: TitleRow): Work {
         val doc = page(row.url)
         val title = doc?.selectFirst("h1")?.text()?.trim().orEmpty().ifBlank { row.title }

@@ -21,6 +21,16 @@ class MySeedProvider : Provider {
         return parse(Jsoup.parse(html, url))
     }
 
+    /** Its front page is its newest, and it paginates as /page/N/. */
+    override suspend fun latest(): List<TitleRow> {
+        val out = LinkedHashMap<String, TitleRow>()
+        for (url in listOf("$base/", "$base/page/2/", "$base/page/3/")) {
+            val html = runCatching { Http.get(url, referer = "$base/") }.getOrNull() ?: continue
+            for (row in parse(Jsoup.parse(html, url))) out.putIfAbsent(row.url, row)
+        }
+        return out.values.toList()
+    }
+
     override suspend fun detail(row: TitleRow): Work {
         val html = Http.get(row.url, referer = "$base/")
         val doc = Jsoup.parse(html, row.url)
