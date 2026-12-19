@@ -208,6 +208,13 @@ jobs:
           adb shell monkey -p com.zovera.tv -c android.intent.category.LAUNCHER 1
           sleep 50
           adb exec-out screencap -p > screens/03-update-offer.png
+          # Download: the button is the wide one at the bottom of the update page.
+          adb shell input tap 203 590
+          sleep 20
+          adb exec-out screencap -p > screens/04-downloading.png
+          sleep 45
+          adb exec-out screencap -p > screens/05-after-download.png
+          adb shell dumpsys package com.zovera.tv | grep -m1 versionName || true
           adb logcat -d > screens/logcat.txt || true
           PROOF
           cat proof.sh
