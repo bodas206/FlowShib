@@ -225,6 +225,11 @@ jobs:
           sleep 30
           adb exec-out screencap -p > screens/06-after-install.png
           adb shell dumpsys package com.zovera.tv | grep -m1 versionName || true
+          # The app is closed by the install itself, so it is opened again the way he
+          # would open it: it has to come up on the new version and stop asking.
+          adb shell monkey -p com.zovera.tv -c android.intent.category.LAUNCHER 1
+          sleep 50
+          adb exec-out screencap -p > screens/07-running-new-version.png
           adb logcat -d > screens/logcat.txt || true
           PROOF
           cat proof.sh
