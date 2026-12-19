@@ -255,6 +255,11 @@ jobs:
             adb shell input text "zzzq"
             sleep 12
             adb exec-out screencap -p > screens/15-nothing.png
+            # The kept list, proven the only way it can be: the app is killed, the
+            # network is pointed at a dead proxy so every source fails, and it is
+            # opened again. Posters and titles still on screen means the phone
+            # kept them; a spinner or an empty screen means it did not.
+            APK=$(ls app/build/outputs/apk/foss/debug/*.apk | head -1); PKG=$($ANDROID_HOME/build-tools/35.0.0/aapt2 dump badging "$APK" | sed -n "s/^package: name='\([^']*\)'.*/\1/p"); adb shell am force-stop "$PKG"; adb shell settings put global http_proxy 127.0.0.1:1; sleep 3; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1; sleep 20; adb exec-out screencap -p > screens/16-offline-home.png; adb shell settings put global http_proxy :0
             adb logcat -d > screens/logcat.txt || true
       - uses: actions/upload-artifact@v4
         if: always()
