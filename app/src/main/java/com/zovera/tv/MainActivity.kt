@@ -163,6 +163,10 @@ class MainActivity : ComponentActivity() {
 
         super.onCreate(savedInstanceState)
         DiscordPresenceRuntime.attachActivity(this)
+        // The providers that read a page through a hidden WebView need the live
+        // window to sit it in. Without it they cannot run a page at all, which
+        // is why one whole source answered nothing.
+        com.zovera.tv.data.providers.AppCtx.activity = this
 
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
 
@@ -251,6 +255,11 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         videoLifecycleLog("onDestroy")
         DiscordPresenceRuntime.detachActivity(this)
+        // Only cleared if this is still the window the providers were given: a
+        // rotation destroys one activity while the next is already alive.
+        if (com.zovera.tv.data.providers.AppCtx.activity === this) {
+            com.zovera.tv.data.providers.AppCtx.activity = null
+        }
         val playerManager =
             com.zovera.tv.player.EnhancedPlayerManager
                 .getInstance()
