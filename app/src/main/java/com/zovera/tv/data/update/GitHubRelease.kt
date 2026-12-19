@@ -83,11 +83,16 @@ internal fun selectApk(
         assets.filter {
             it.name.endsWith(APK_SUFFIX, ignoreCase = true) && !it.name.startsWith(FOSS_PREFIX, ignoreCase = true)
         }
-    val splits = github.filter { asset -> supportedAbis.any { asset.name.equals("flow-$it.apk", ignoreCase = true) } }
+    // Both naming schemes are understood: Flow's own `flow-<abi>.apk` and the
+    // `zovera-<abi>.apk` this app publishes.
+    fun GitHubAsset.isFor(abi: String): Boolean =
+        name.equals("flow-$abi.apk", ignoreCase = true) || name.equals("zovera-$abi.apk", ignoreCase = true)
+
+    val splits = github.filter { asset -> supportedAbis.any { asset.isFor(it) } }
     if (splits.isNotEmpty()) {
-        return supportedAbis.firstNotNullOfOrNull { abi -> splits.firstOrNull { it.name.equals("flow-$abi.apk", ignoreCase = true) } }
+        return supportedAbis.firstNotNullOfOrNull { abi -> splits.firstOrNull { it.isFor(abi) } }
     }
-    val publishesSplits = github.any { it.name.startsWith("flow-", ignoreCase = true) }
+    val publishesSplits = github.any { it.name.startsWith("flow-", ignoreCase = true) || it.name.startsWith("zovera-", ignoreCase = true) }
     if (publishesSplits && github.none { it.name.equals(UNIVERSAL_APK, ignoreCase = true) }) return null
     return github.firstOrNull { it.name.equals(UNIVERSAL_APK, ignoreCase = true) } ?: github.firstOrNull()
 }

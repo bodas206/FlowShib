@@ -61,8 +61,11 @@ android {
         minSdk = 26
         targetSdk = 36
         // Our own numbering, starting at one: the updater compares from here.
-        versionCode = 1
-        versionName = "1.0"
+        // A release build is numbered by the workflow run that made it, so the
+        // version in the APK and the tag on the release are the same number and
+        // the app can tell whether the release is newer than itself.
+        versionCode = (project.findProperty("zovera.versionCode") as String?)?.toIntOrNull() ?: 1
+        versionName = (project.findProperty("zovera.versionName") as String?) ?: "1.0"
 
         buildConfigField("int", "NIGHTLY_RUN", "0")
         buildConfigField("String", "APP_LANGUAGE_TAGS", "\"${(listOf("en") + translatedLocaleTags()).joinToString(",")}\"")

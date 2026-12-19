@@ -27,11 +27,15 @@ on:
         description: 'Build a signed arm64 APK and publish it as a release'
         type: boolean
         default: false
+      updateproof:
+        description: 'Install the previous release on the emulator and photograph the in-app update'
+        type: boolean
+        default: false
 
 # A hand-asked look run must not be cancelled by an ordinary push.
 concurrency:
   # A release must never be cancelled by a look dispatched a second later.
-  group: build-${{ github.ref }}-${{ github.event_name }}-${{ inputs.release && 'release' || inputs.look && 'look' || 'ci' }}
+  group: build-${{ github.ref }}-${{ github.event_name }}-${{ inputs.release && 'release' || inputs.updateproof && 'updateproof' || inputs.look && 'look' || 'ci' }}
   cancel-in-progress: true
 
 jobs:
@@ -114,37 +118,93 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build the arm64 release
-        run: ./gradlew :app:assembleFossRelease --no-daemon -x lint
+      # The github flavour is the one that may install its own update: it carries the
+      # install permission and the real installer. Foss builds leave updating to a store.
+      - name: Build the release
+        run: ./gradlew :app:assembleGithubRelease --no-daemon -x lint -Pzovera.versionCode=$GITHUB_RUN_NUMBER -Pzovera.versionName=1.0.$GITHUB_RUN_NUMBER
       - name: Sign it with a key this repository owns
         run: |
           set -e
           BT=$ANDROID_HOME/build-tools/35.0.0
-          APK=$(ls app/build/outputs/apk/foss/release/*arm64*v8a*.apk | head -1)
-          echo "unsigned=$APK"
           keytool -genkeypair -keystore zovera.jks -alias zovera -keyalg RSA -keysize 2048 \
             -validity 10000 -storepass zovera-release -keypass zovera-release \
             -dname "CN=Zovera, O=Zovera, C=EG" >/dev/null 2>&1
-          $BT/zipalign -f -p 4 "$APK" aligned.apk
-          $BT/apksigner sign --ks zovera.jks --ks-pass pass:zovera-release \
-            --key-pass pass:zovera-release --out zovera-arm64.apk aligned.apk
-          $BT/apksigner verify --print-certs zovera-arm64.apk | head -3
-          sha256sum zovera-arm64.apk | tee hash.txt
-          ls -l zovera-arm64.apk
+          for ABI in arm64-v8a x86_64; do
+            APK=$(ls app/build/outputs/apk/github/release/*"$ABI"*.apk 2>/dev/null | head -1)
+            if [ -z "$APK" ]; then echo "no $ABI build"; exit 1; fi
+            echo "unsigned=$APK"
+            $BT/zipalign -f -p 4 "$APK" aligned-"$ABI".apk
+            $BT/apksigner sign --ks zovera.jks --ks-pass pass:zovera-release \
+              --key-pass pass:zovera-release --out zovera-"$ABI".apk aligned-"$ABI".apk
+            $BT/apksigner verify --print-certs zovera-"$ABI".apk | head -3
+            sha256sum zovera-"$ABI".apk | tee hash-"$ABI".txt
+            ls -l zovera-"$ABI".apk
+          done
       - name: Publish it as a release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          TAG="v1.0-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" zovera-arm64.apk \
+          # Dotted, because the app compares version names part by part: v1.0.140 is
+          # newer than 1.0.139, while a dash would make both of them just "1.0".
+          TAG="v1.0.${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" zovera-arm64-v8a.apk zovera-x86_64.apk \
             --repo "$GITHUB_REPOSITORY" \
             --title "Zovera 1.0 (${GITHUB_RUN_NUMBER})" \
-            --notes "Zovera arm64 APK, built from ${GITHUB_SHA}."
-          URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/zovera-arm64.apk"
+            --notes "Zovera APKs, built from ${GITHUB_SHA}."
+          URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/zovera-arm64-v8a.apk"
           echo "download=$URL"
-          echo "sha256=$(cut -d' ' -f1 hash.txt)"
+          echo "download_x86=https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/zovera-x86_64.apk"
+          echo "sha256=$(cut -d' ' -f1 hash-arm64-v8a.txt)"
+          echo "sha256_x86=$(cut -d' ' -f1 hash-x86_64.txt)"
 
+  # Proves the in-app update the only way it can be proved: an older release is
+  # installed on the emulator, the app is opened, and it has to notice the newer
+  # release by itself and offer to install it.
+  updateproof:
+    if: github.event_name == 'workflow_dispatch' && inputs.updateproof == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Make room for the emulator
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk /usr/local/share/boost /opt/hostedtoolcache/CodeQL 2>/dev/null || true
+      - name: Install the older release and watch it offer the newer one
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            set -x
+            mkdir -p screens
+            export GH_TOKEN="${{ secrets.GITHUB_TOKEN }}"
+            gh release list --repo "$GITHUB_REPOSITORY" --limit 6 --json tagName --jq '.[].tagName' > tags.txt
+            cat tags.txt
+            PREV=$(sed -n '2p' tags.txt)
+            NEWEST=$(sed -n '1p' tags.txt)
+            echo "installed=$PREV newest=$NEWEST"
+            gh release download "$PREV" --repo "$GITHUB_REPOSITORY" --pattern 'zovera-x86_64.apk' --output old.apk
+            adb install -r old.apk
+            adb shell monkey -p com.zovera.tv -c android.intent.category.LAUNCHER 1
+            sleep 35
+            adb exec-out screencap -p > screens/01-update-offer.png
+            adb logcat -d > screens/logcat.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flowshib-updateproof
+          path: screens/
+          if-no-files-found: warn
   look:
     if: github.event_name == 'workflow_dispatch' && inputs.look == true
     runs-on: ubuntu-latest
