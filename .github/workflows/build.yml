@@ -38,21 +38,21 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: false
 
       - name: Build
         run: ./gradlew :app:assembleFossDebug --no-daemon
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: flowshib-debug
@@ -67,12 +67,12 @@ jobs:
       matrix:
         api: [21, 23]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - name: Build
         run: ./gradlew :app:assembleFossDebug --no-daemon
       - name: Run it on Android ${{ matrix.api }}
@@ -93,7 +93,7 @@ jobs:
             adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
             sleep 30
             adb exec-out screencap -p > screens-android-${{ matrix.api }}.png
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: flowshib-android-${{ matrix.api }}
@@ -108,12 +108,12 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - name: Build the arm64 release
         run: ./gradlew :app:assembleFossRelease --no-daemon -x lint
       - name: Sign it with a key this repository owns
@@ -149,12 +149,12 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.look == true
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - name: Build
         run: ./gradlew :app:assembleFossDebug --no-daemon
       - name: Enable KVM
@@ -261,7 +261,7 @@ jobs:
             # kept them; a spinner or an empty screen means it did not.
             APK=$(ls app/build/outputs/apk/foss/debug/*.apk | head -1); PKG=$($ANDROID_HOME/build-tools/35.0.0/aapt2 dump badging "$APK" | sed -n "s/^package: name='\([^']*\)'.*/\1/p"); adb shell am force-stop "$PKG"; adb shell cmd connectivity airplane-mode enable; adb shell svc wifi disable; adb shell svc data disable; sleep 4; adb shell ping -c 1 -W 2 8.8.8.8 > /dev/null 2>&1 && echo "STILL ONLINE - the offline frame proves nothing" || echo "offline confirmed"; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1; sleep 22; adb exec-out screencap -p > screens/16-offline-home.png; adb shell cmd connectivity airplane-mode disable; adb shell svc wifi enable
             adb logcat -d > screens/logcat.txt || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: flowshib-look
