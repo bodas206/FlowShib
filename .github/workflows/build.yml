@@ -286,8 +286,15 @@ jobs:
           sleep 45
           adb exec-out screencap -p > screens/01-home.png
           adb shell input tap 60 240
-          sleep 45
+          # A source can take the better part of a minute to hand over the stream, so
+          # the film is given time to paint before the page is photographed.
+          sleep 70
           adb exec-out screencap -p > screens/02-title.png
+          # The controls hide themselves; the film is touched once to bring them back,
+          # then the fullscreen button is where the other runs found it.
+          adb shell input tap 160 146
+          sleep 3
+          adb exec-out screencap -p > screens/02b-controls.png
           adb shell input tap 288 238
           sleep 12
           adb exec-out screencap -p > screens/03-fullscreen.png
