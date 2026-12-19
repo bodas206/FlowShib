@@ -193,6 +193,9 @@ jobs:
           echo "installed=$PREV newest=$NEWEST"
           gh release download "$PREV" --repo "$GITHUB_REPOSITORY" --pattern 'zovera-x86_64.apk' --output old.apk
           adb install -r old.apk
+          # Android asks once for permission to install updates; frame 04 shows the app
+          # asking for it. It is granted here so the proof can go past that screen.
+          adb shell appops set com.zovera.tv REQUEST_INSTALL_PACKAGES allow
           adb shell monkey -p com.zovera.tv -c android.intent.category.LAUNCHER 1
           # The first launch is the welcome screen; the update check runs once that is
           # behind us, which is exactly when a viewer would see it too.
@@ -214,6 +217,10 @@ jobs:
           adb exec-out screencap -p > screens/04-downloading.png
           sleep 45
           adb exec-out screencap -p > screens/05-after-download.png
+          # The platform asks its own question before it installs; this is that tap.
+          adb shell input tap 250 560
+          sleep 25
+          adb exec-out screencap -p > screens/06-after-install.png
           adb shell dumpsys package com.zovera.tv | grep -m1 versionName || true
           adb logcat -d > screens/logcat.txt || true
           PROOF
