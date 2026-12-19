@@ -4499,7 +4499,7 @@
     <string name="update_downloading_notification">Downloading Flow %1$s</string>
     <string name="update_ready_notification">Flow %1$s is ready</string>
     <string name="update_ready_notification_text">Verified. Tap to install.</string>
-    <string name="update_title">Flow %1$s is here</string>
+    <string name="update_title">Zovera %1$s is here</string>
     <string name="update_version_change">%1$s → %2$s</string>
     <string name="update_not_now">Not now</string>
     <string name="update_skip_version">Skip this version</string>
