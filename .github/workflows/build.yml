@@ -194,8 +194,13 @@ jobs:
           gh release download "$PREV" --repo "$GITHUB_REPOSITORY" --pattern 'zovera-x86_64.apk' --output old.apk
           adb install -r old.apk
           adb shell monkey -p com.zovera.tv -c android.intent.category.LAUNCHER 1
-          sleep 40
-          adb exec-out screencap -p > screens/01-update-offer.png
+          # The first launch is the welcome screen; the update check runs once that is
+          # behind us, which is exactly when a viewer would see it too.
+          sleep 35
+          adb exec-out screencap -p > screens/01-welcome.png
+          adb shell input tap 160 592
+          sleep 45
+          adb exec-out screencap -p > screens/02-update-offer.png
           adb logcat -d > screens/logcat.txt || true
           PROOF
           cat proof.sh
